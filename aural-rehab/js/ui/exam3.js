@@ -30,6 +30,7 @@ L.examPicker=function(main){
   ['#exam3/practice','Final Exam','Deaf Culture, language and speech, counseling, and school-based services.']
  ];
  host=main;
+ V.mount(main);
  var b=base('Choose your exam','Open an exam to study its topics, practice, and pick up your saved work.');
  b.innerHTML='<nav class="exam-picker" aria-label="Exams">'+exams.map(function(exam,i){
   return '<a class="card exam-option" href="'+exam[0]+'" aria-labelledby="exam-choice-'+i+'" aria-describedby="exam-description-'+i+'">'+
