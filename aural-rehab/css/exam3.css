@@ -1,5 +1,10 @@
 /* Final Exam uses the shared course shell and teaching styles. */
-.exam-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.exam-picker .card{display:flex;flex-direction:column}.exam-picker .btn{margin-top:auto;align-self:flex-start}
+.exam-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.exam-picker .exam-option{display:flex;flex-direction:column;color:inherit;text-decoration:none}
+.exam-picker .exam-option:hover,.exam-picker .exam-option:focus-visible{border-color:#7cc4ff}
+.exam-picker .exam-option h2{margin:0}
+.exam-picker .exam-option p{font-size:18px;line-height:1.55;margin:12px 0 20px}
+.exam-picker .exam-open{margin-top:auto;color:#7cc4ff;font-size:18px;font-weight:650}
 .e3 .source-text{white-space:pre-wrap}.e3 textarea{width:100%;min-height:140px}.e3 .transcript{white-space:pre-line}
 .e3 .e3-choice{display:block;padding:10px}.e3 fieldset{margin:20px 0;border:1px solid #354253;min-width:0}.e3 legend{white-space:normal}
-@media(max-width:560px){.exam-picker{grid-template-columns:1fr}}
+@media(max-width:740px){.exam-picker{grid-template-columns:1fr}}
