@@ -6,21 +6,21 @@ body.dx-exam2-shell {
 }
 body.dx-exam2-shell::before {content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('penelope-outline.png') repeat 8px 16px/160px 133px;opacity:.11;filter:grayscale(1)}
 .dx-exam2-shell .skip {background:var(--panel);color:var(--ink)}
-.dx-exam2-shell .top {position:sticky;top:0;z-index:30;background:var(--bg2);border-bottom:1px solid var(--line);backdrop-filter:none}
-.dx-exam2-shell .topin {display:block;box-sizing:border-box;width:100%;max-width:976px;margin:auto;padding:8px 28px 0}
-.dx-exam2-shell .dx-identity {display:flex;justify-content:space-between;align-items:center;gap:16px}
-.dx-exam2-shell .brand {font-size:20px;line-height:28px;letter-spacing:0;font-weight:700;white-space:normal;color:var(--ink)}
-.dx-exam2-shell .brand span {display:block;color:var(--mute);font-size:16px;line-height:22.4px;font-weight:400;margin-top:4px}
-.dx-exam2-shell .nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px;overflow:visible;width:100%}
-.dx-exam2-shell[data-exam-prep-hidden="true"] .nav {grid-template-columns:repeat(3,minmax(0,1fr))}
-.dx-exam2-shell .nav a {display:block;min-width:0;min-height:48px;padding:12px 8px;text-align:center;font-size:18px;line-height:24px;text-decoration:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);background:transparent;white-space:nowrap}
-.dx-exam2-shell .nav a:hover {background:var(--panel);color:var(--ink)}
-.dx-exam2-shell .nav a[aria-current="page"] {color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
-.dx-exam2-shell .dx-tools {position:relative;font-size:16px;line-height:1.5}
-.dx-exam2-shell .dx-tools>summary {min-height:44px;padding:10px 6px;box-sizing:border-box;cursor:pointer;color:var(--acc)}
-.dx-exam2-shell .dx-tools-menu {position:absolute;right:0;top:48px;width:252px;max-width:calc(100vw - 32px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px #0006}
-.dx-exam2-shell .dx-tools-menu :is(a,button) {display:block;min-height:44px;width:100%;padding:10px 12px;text-align:left;color:var(--ink);font-size:16px;line-height:1.5;text-decoration:none;border:0;background:transparent;border-radius:8px;box-sizing:border-box}
-.dx-exam2-shell .dx-tools-menu :is(a,button):hover {background:var(--panel2)}
+.dx-exam-header .top {position:sticky;top:0;z-index:30;background:var(--bg2);border-bottom:1px solid var(--line);backdrop-filter:none}
+.dx-exam-header .topin {display:block;box-sizing:border-box;width:100%;max-width:976px;margin:auto;padding:8px 28px 0}
+.dx-exam-header .dx-identity {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.dx-exam-header .brand {font-size:20px;line-height:28px;letter-spacing:0;font-weight:700;white-space:normal;color:var(--ink)}
+.dx-exam-header .brand span {display:block;color:var(--mute);font-size:16px;line-height:22.4px;font-weight:400;margin-top:4px}
+.dx-exam-header .nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px;overflow:visible;width:100%}
+.dx-exam-header[data-exam-prep-hidden="true"] .nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+.dx-exam-header .nav a {display:block;min-width:0;min-height:48px;padding:12px 8px;text-align:center;font-size:18px;line-height:24px;text-decoration:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);background:transparent;white-space:nowrap}
+.dx-exam-header .nav a:hover {background:var(--panel);color:var(--ink)}
+.dx-exam-header .nav a[aria-current="page"] {color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+.dx-exam-header .dx-tools {position:relative;font-size:16px;line-height:1.5}
+.dx-exam-header .dx-tools>summary {min-height:44px;padding:10px 6px;box-sizing:border-box;cursor:pointer;color:var(--acc)}
+.dx-exam-header .dx-tools-menu {position:absolute;right:0;top:48px;width:252px;max-width:calc(100vw - 32px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px #0006}
+.dx-exam-header .dx-tools-menu :is(a,button) {display:block;min-height:44px;width:100%;padding:10px 12px;text-align:left;color:var(--ink);font-size:16px;line-height:1.5;text-decoration:none;border:0;background:transparent;border-radius:8px;box-sizing:border-box}
+.dx-exam-header .dx-tools-menu :is(a,button):hover {background:var(--panel2)}
 .dx-exam2-shell main#app {width:100%;max-width:976px;margin:0 auto;padding:16px 28px 40px;box-sizing:border-box;min-width:0;font-size:20px;line-height:1.75}
 .dx-exam2-shell #app .topic-shell {width:100%;max-width:none;min-width:0}
 .dx-exam2-shell #app h1 {font-size:34px;line-height:44.2px;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
@@ -125,11 +125,11 @@ body.dx-exam2-shell::before {content:"";position:fixed;inset:0;z-index:-1;pointe
 }
 @media(max-width:767px) {
  body.dx-exam2-shell::before {background-size:130px 108px;opacity:.08}
- .dx-exam2-shell .topin {padding:8px 16px 0}
- .dx-exam2-shell .brand {font-size:18px;line-height:25.2px}
- .dx-exam2-shell .brand span {font-size:14px;line-height:19.6px}
- .dx-exam2-shell .nav {gap:0;margin-top:8px}
- .dx-exam2-shell .nav a {font-size:15px;min-height:47px;padding:10px 2px}
+ .dx-exam-header .topin {padding:8px 16px 0}
+ .dx-exam-header .brand {font-size:18px;line-height:25.2px}
+ .dx-exam-header .brand span {font-size:14px;line-height:19.6px}
+ .dx-exam-header .nav {gap:0;margin-top:8px}
+ .dx-exam-header .nav a {font-size:15px;min-height:47px;padding:10px 2px}
  .dx-exam2-shell main#app {padding:16px 16px 32px;font-size:20px}
  .dx-exam2-shell #app h1 {font-size:28px;line-height:1.3}
  .dx-exam2-shell #app :is(.card,.qcard,.study-card,.study-focus .study-card,.dx-chapter-list>.card,.dx-focus-row) {padding:18px}
@@ -149,9 +149,9 @@ body.dx-exam2-shell::before {content:"";position:fixed;inset:0;z-index:-1;pointe
  .dx-exam2-shell #app .topic-option:has(>input[type=checkbox]) {grid-template-columns:18px minmax(0,1fr)}
  .dx-exam2-shell footer {padding:20px 16px}
 }
-@media(max-height:600px) {.dx-exam2-shell .top {position:static}}
+@media(max-height:600px) {.dx-exam-header .top {position:static}}
 @media print {
- body.dx-exam2-shell::before,.dx-exam2-shell .top,.dx-exam2-shell .dx-focus-filters,.dx-exam2-shell .dx-section-footer {display:none!important}
+ body.dx-exam2-shell::before,.dx-exam-header .top,.dx-exam2-shell .dx-focus-filters,.dx-exam2-shell .dx-section-footer {display:none!important}
  body.dx-exam2-shell {background:#fff;color:#111}
  .dx-exam2-shell main#app {max-width:none;padding:0}
  .dx-exam2-shell #app .card {background:#fff;color:#111;border-color:#bbb}

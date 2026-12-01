@@ -139,6 +139,13 @@
       else link.removeAttribute('aria-current');
     });
     const view = String(window.location.hash).replace(/^#\/?/,'').split('/');
+    // The authored final forms inherit Exam 1's actual mock stylesheet.
+    // The shared Exam 2 header remains navigable on both presentations.
+    const run = currentAPI?.state?.topics?.exam2?.runs?.[view[2]];
+    const mockView = C.finalExam && view[0]==='topic' && (
+      ['test','paper'].includes(view[1]) ||
+      (['run','results'].includes(view[1]) && run?.scoreMode===C.finalExam.mode));
+    document.body.classList?.toggle('dx-exam2-shell',!mockView);
     document.body.dataset.dxView = view[0]==='topic' ? view[1] || 'home' : view[0] || 'home';
   }
   function bindFilters(root) {
@@ -220,7 +227,7 @@
     if (parts[0] === 'learn') lessonNavigation(api.app);
   };
   window.DXExam2Shell = {focusSections,recordFor,matches,activeTab,continuation};
-  if (document.body?.classList) {document.body.classList.add('dx-exam2-shell');document.body.dataset.examPrepHidden=String(!!C.examPrepHidden && !C.finalExam);}
+  if (document.body?.classList) {document.body.classList.add('dx-exam2-shell','dx-exam-header');document.body.dataset.examPrepHidden=String(!!C.examPrepHidden && !C.finalExam);}
   if (window.addEventListener) window.addEventListener('hashchange',()=>{
     if (!document.querySelector) return;
     updateNavigation();

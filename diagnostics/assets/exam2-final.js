@@ -8,6 +8,7 @@
   const menuLink = '<a class="btn" href="#/topic/test">Final mock exams</a>';
   const studyLink = '<a class="btn" href="#/topic/case-study/1">Guided Week 12 case</a>';
   const mode = 'final-mc-case-v1';
+  const stemHTML = stem => esc(stem).replace(/\b(NOT|LEAST|EXCEPT)\b/g,'<strong>$1</strong>');
   const noteKey = part => 'exam2-final-study-benji-v1-step-' + part;
   function profile(q) {
     return '<section class="card final-profile"><h3>'+esc(q.patient)+'</h3>'+
@@ -17,10 +18,10 @@
     return '<p>Each untimed form has 15 multiple-choice questions and one independent written case. Answers and case feedback unlock when you finish. The official final’s counts and weights are still open.</p><div class="focus-grid">'+F.forms.map(form=>{
       const attempts = Object.values(runs).filter(r=>r.formId===form.id).sort((a,b)=>b.startedAt-a.startedAt);
       const active = attempts.filter(r=>r.status==='active'), last = attempts.find(r=>r.status!=='active');
-      return '<article class="card"><h2>'+esc(form.title)+'</h2><p>15 multiple choice · 1 case</p>'+
+      return '<article class="card"><h3>'+esc(form.title)+'</h3>'+
         active.map(r=>'<p><a class="btn" href="#/topic/run/'+esc(r.id)+'">Resume '+esc(form.title)+'</a> · '+Object.keys(r.responses).length+'/16 submitted</p>').join('')+
         (last?'<p class="small">Last result · '+E.score(last).points+'/15 MC · <a href="#/topic/results/'+esc(last.id)+'">Review attempt</a></p>':(!active.length?'<p class="small muted">Not started in this browser.</p>':''))+
-        '<div class="row"><button class="btn primary" data-topic="final-start" data-form="'+form.id+'">'+(attempts.length?'Start a new attempt':'Start '+esc(form.title))+'</button><a class="btn" href="#/topic/paper/'+form.id+'">Printable form</a></div></article>';
+        '<p>15 multiple choice · 1 independent case · untimed</p><div class="row"><button class="btn primary" data-topic="final-start" data-form="'+form.id+'">'+(attempts.length?'Start a new attempt':'Start '+esc(form.title))+'</button><a class="btn" href="#/topic/paper/'+form.id+'">Printable form</a></div></article>';
     }).join('')+'</div><p>'+studyLink+'</p>';
   }
   function makeRun(formId, runId) {
@@ -48,7 +49,7 @@
     const form=F.forms.find(f=>f.id===formId);
     if(!form) return '<p>Choose a final mock to print.</p>'+menuLink;
     return '<div class="row">'+menuLink+'<button class="btn primary" data-topic="print">Print / Save PDF</button></div><p>Name ________________________ &nbsp; Date ______________</p>'+
-      form.items.map((q,i)=>q.type==='mc'?'<article class="card paper-question"><h3>'+ (i+1)+'. '+esc(q.stem)+'</h3><ol type="A">'+q.options.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></article>':
+      form.items.map((q,i)=>q.type==='mc'?'<article class="card paper-question"><h3>'+ (i+1)+'. '+stemHTML(q.stem)+'</h3><ol type="A">'+q.options.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></article>':
         '<section class="card"><h2>Part II · Independent case</h2>'+profile(q)+'<p>'+esc(q.stem)+'</p>'+Array(9).fill('<p class="focus-write-line">______________________________________</p>').join('')+'</section>').join('');
   }
   // The app's draft, confidence, check and question-navigation handlers serve
@@ -65,7 +66,7 @@
         '</div></div><button class="btn primary" data-topic="check" id="topic-check" '+(E.answered(q,answer)&&draft.confidence?'':'disabled')+'>'+(clinical?'Submit case response':'Submit answer')+'</button>';
     }
     return '<section class="topic-session"><p class="eyebrow">'+(clinical?'Part II · Independent case':'Part I · Multiple choice')+'</p><div class="qmeta"><span>'+esc(r.label)+' · '+(r.index+1)+' / '+r.items.length+'</span><span class="saved-text" id="run-save">'+(storageOK?'Saved in this browser':'Storage unavailable; export before closing')+'</span></div><div class="mini-bar"><i style="width:'+Math.round(Object.keys(r.responses).length*100/r.items.length)+'%"></i></div>'+
-      '<article class="card qcard">'+(clinical?profile(q):'')+'<h2 class="qstem">'+esc(q.stem)+'</h2>'+response+'<div class="row">'+
+      '<article class="card qcard">'+(clinical?profile(q):'')+'<h2 class="qstem">'+stemHTML(q.stem)+'</h2>'+response+'<div class="row">'+
       (r.index?'<button class="btn" data-topic="previous">Previous</button>':'')+
       (submitted&&r.index<r.items.length-1?'<button class="btn primary" data-topic="next">Next question</button>':'')+
       '<button class="btn" data-topic="final-finish" data-run="'+esc(r.id)+'">Finish and review</button></div></article>'+
