@@ -86,7 +86,11 @@
     if(C.finalExam && view==='test')return heading('COMD 4756 · Final exam','Final mock exams','Practice the Week 8–12 material and write a clinical impression independently.');
     if(C.finalExam && view==='paper')return heading('COMD 4756 · Printable form',window.DXFinalExam.forms.find(f=>f.id===window.location.hash.split('/')[3])?.title || 'Final mock exams','15 multiple choice · 1 independent case');
     if (view === 'home' || view === 'guide') return heading('COMD 4756 · Exam 2','Study','Choose a chapter, continue a saved activity, or practice the skills you have studied.');
-    if (view === 'focus') return heading('COMD 4756 · Exam 2',entry ? escape(entry.section.h) : 'Exam focus',entry ? escape(entry.chapter.title) : 'Read a focused section, check its linked skills, and return to what needs attention.');
+    if (view === 'focus') {
+      const section=C.focusPractice?.sectionNames[String(window.location.hash).split('/')[3]];
+      return heading(entry?'COMD 4756 · Exam 2':'',entry?escape(entry.section.h):section||'Exam focus',
+        entry?escape(entry.chapter.title):section?'':'See what you have covered, strengthen what needs work, and keep your next step in view.');
+    }
     return prior.header(view,chapter,heading);
   };
   C.home = function (values, resume, card) {
@@ -101,7 +105,7 @@
     const grid = fragment.querySelector('.grid');
     grid?.classList.add('dx-chapter-list');
     if (grid) grid.insertAdjacentHTML('beforebegin','<h2 class="dx-chapters-heading">Chapters</h2>');
-    return `${summary}<p class="dx-scope-notice">Final Exam 2 scope and format remain unconfirmed.</p>${C.finalExam?'<div class="row">'+C.finalExam.studyLink+C.finalExam.menuLink+'</div>':''}${template.innerHTML}${packet}`;
+    return `${summary}<p class="dx-scope-notice">Final Exam 2 scope and format remain unconfirmed.</p>${C.finalExam?'<div class="row"><a class="btn" href="#/topic/focus">Exam focus</a>'+C.finalExam.studyLink+C.finalExam.menuLink+'</div>':''}${template.innerHTML}${packet}`;
   };
   C.focus = function () {
     const entry = currentSection(), values = evidence(), all = focusSections.map(section=>recordFor(section,values));
@@ -109,6 +113,8 @@
       const record = all.find(item => item.key === entry.key);
       return `<p class="dx-crumb"><a href="#/topic/focus">Exam focus</a> / ${escape(entry.chapter.title)}</p><section class="card dx-section-summary"><h2>${record.total?'This section’s linked skills':'Practice availability'}</h2>${progress(record)}${record.total?'<p class="small">Uses your existing course mastery. Reading alone does not award mastery; later review needs remain visible.</p>':''}${skillDetails(record,values)}</section>${window.DXGuideDesign.legend([entry.module])}<section class="focus-reading">${window.DXGuideDesign.section(entry.module,entry.section,entry.index,{practice:record.total>0})}<a class="btn" href="#/topic/learn/${entry.chapter.id}">Full chapter</a></section><nav class="dx-section-footer" aria-label="Focus navigation"><a href="#/topic/focus">← All focus sections</a><a href="#/topic/review">Review due skills →</a></nav>`;
     }
+    const subsection=String(window.location.hash).split('/')[3]||'';
+    if(C.focusPractice && subsection!=='readings')return C.focusPractice.page(subsection,currentAPI?.state?.topics?.exam2?.runs||{},values);
     const template = document.createElement('template');
     template.innerHTML = prior.focus();
     if (!template.content) return template.innerHTML;
@@ -127,7 +133,7 @@
     const identity = document.createElement('div'); identity.className = 'dx-identity';
     identity.innerHTML = `<a class="brand" href="#/topic/home">COMD 4756<span>Diagnostics · Exam 2</span></a><details class="dx-tools"><summary>Tools</summary><div class="dx-tools-menu"><a href="#/topic/practice">Practice builder</a><a href="#/topic/cases">Case decisions</a>${C.finalExam?'<a href="#/topic/test">Final mock exams</a>':C.examPrepHidden?'':'<a href="#/topic/test">Mock exams</a>'}<a href="#/topic/sources">Sources and coverage</a><a href="#/topic/progress">Saved activity history</a><a href="#/topic/backup">Backup and restore</a><a href="#/tools">Numerical tools</a><a href="index.html#/topic/home">Exam 1</a><a href="../">All labs</a></div></details>`;
     if (theme) identity.querySelector('.dx-tools-menu').append(theme);
-    nav.innerHTML = [['home','study','Study'],C.finalExam?['test','focus','Final exam']:['focus','focus','Exam focus'],['review','review','Review'],['progress','progress','Progress']].filter(([,tab])=>C.finalExam||!C.examPrepHidden||tab!=='focus').map(([route,tab,label])=>`<a href="#/topic/${route}" data-r="topic/${route}" data-dx-tab="${tab}">${label}</a>`).join('');
+    nav.innerHTML = [['home','study','Study'],['focus','focus','Exam focus'],['review','review','Review'],['progress','progress','Progress']].filter(([,tab])=>C.finalExam||!C.examPrepHidden||tab!=='focus').map(([route,tab,label])=>`<a href="#/topic/${route}" data-r="topic/${route}" data-dx-tab="${tab}">${label}</a>`).join('');
     nav.setAttribute('aria-label','Primary');
     host.replaceChildren(identity,nav); host.dataset.dxShell='true';
   }
@@ -143,8 +149,8 @@
     // The shared Exam 2 header remains navigable on both presentations.
     const run = currentAPI?.state?.topics?.exam2?.runs?.[view[2]];
     const mockView = C.finalExam && view[0]==='topic' && (
-      ['test','paper'].includes(view[1]) ||
-      (['run','results'].includes(view[1]) && run?.scoreMode===C.finalExam.mode));
+      ['test','paper'].includes(view[1]) || (view[1]==='focus'&&!currentSection()&&view[2]!=='readings') ||
+      (['run','results'].includes(view[1]) && (run?.scoreMode===C.finalExam.mode||run?.type==='focus')));
     document.body.classList?.toggle('dx-exam2-shell',!mockView);
     document.body.dataset.dxView = view[0]==='topic' ? view[1] || 'home' : view[0] || 'home';
   }
@@ -205,6 +211,7 @@
   }
   window.DXTopic.render = function (api,parts) {
     currentAPI=api;
+    if(C.focusPractice && parts[0]==='focus-paper'){parts=['focus']; window.location.hash='#/topic/focus';}
     if (C.examPrepHidden && (C.finalExam?['focus','focus-paper','exams','exam']:['focus','focus-paper','test','paper','exams','exam']).includes(parts[0])) {
       parts=['home']; window.location.hash='#/topic/home';
     }

@@ -22,7 +22,7 @@
         active.map(r=>'<p><a class="btn" href="#/topic/run/'+esc(r.id)+'">Resume '+esc(form.title)+'</a> · '+Object.keys(r.responses).length+'/16 submitted</p>').join('')+
         (last?'<p class="small">Last result · '+E.score(last).points+'/15 MC · <a href="#/topic/results/'+esc(last.id)+'">Review attempt</a></p>':(!active.length?'<p class="small muted">Not started in this browser.</p>':''))+
         '<p>15 multiple choice · 1 independent case · untimed</p><div class="row"><button class="btn primary" data-topic="final-start" data-form="'+form.id+'">'+(attempts.length?'Start a new attempt':'Start '+esc(form.title))+'</button><a class="btn" href="#/topic/paper/'+form.id+'">Printable form</a></div></article>';
-    }).join('')+'</div><p>'+studyLink+'</p>';
+    }).join('')+'</div><p>'+studyLink+' <a class="btn" href="#/topic/focus">Exam focus</a></p>';
   }
   function makeRun(formId, runId) {
     const form = F.forms.find(f=>f.id===formId);

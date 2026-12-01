@@ -9,8 +9,8 @@
   function runLink(run,label){return `<a class="btn" href="#/topic/${run.status==='active'?'run':'results'}/${esc(run.id)}">${esc(label|| (run.status==='active'?'Resume':'View answers'))}</a>`;}
   function meter(n,total,label){return `<div class="focus-meter"><div><span>${esc(label)}</span><strong>${n}/${total}</strong></div><progress max="${total||1}" value="${n}" aria-label="${esc(label)}: ${n} of ${total}"></progress></div>`;}
   function badge(label,tone=''){return `<span class="focus-status ${tone}">${esc(label)}</span>`;}
-  function dashboard(s){
-    const P=window.DXFocusProgress,bank=window.DX_EXAM1.items.filter(window.DXExamScope.eligible);
+  function dashboard(s, bank=window.DX_EXAM1.items.filter(window.DXExamScope.eligible)){
+    const P=window.DXFocusProgress;
     const plan=P.planReview(s,{kind:'smart'},bank);
     const roots=[...new Set(s.groups.flatMap(g=>g.rootIds))],concepts=[...new Set(s.groups.flatMap(g=>g.conceptIds))];
     const covered=roots.filter(id=>s.roots[id]?.answered).length,mastered=concepts.filter(id=>s.concepts[id]?.mastered).length;
