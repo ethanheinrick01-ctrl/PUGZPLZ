@@ -75,12 +75,20 @@ L.createStudyView=function(exam,D,X){
  function learn(id,target){
   var t=topic(id);if(!t)return go('practice');
   base('guide',esc(t.title),esc(t.summary));
+  var showRelated = t.relatedFilm && target === 'film-' + t.relatedFilm;
+  var filmTopic = showRelated ? {id:t.relatedFilm} : t;
+  var filmLink = '';
+  if (t.relatedFilm) {
+   var related = L[exam.toUpperCase()+'_FILMS'][t.relatedFilm];
+   filmLink = '<p>'+link(showRelated ? 'Return to chapter film' : related.title,
+    'topic/'+t.id+'/'+(showRelated ? 'lesson-media' : 'film-'+t.relatedFilm))+'</p>';
+  }
   var figures=t.figures||[];
   if(exam==='exam3'&&!figures.length)figures=Array.from(new Set(t.sections.flatMap(function(s){return s.sources;}))).filter(function(c){return D.sourcePages[c]?.image;}).map(function(c){var p=D.sourcePages[c];return {image:p.image,label:p.label,notice:p.note||'',source:c};});
   el(bodyId).innerHTML='<div class="navline">'+link('← All topics','')+'<div>'+button('Practice topic','data-practice="'+t.id+'"')+(X.pool(t.id,true).length?button('Practice figure','data-figures="'+t.id+'"'):'')+'</div></div>'+
    mastery(t)+'<nav class="lesson-tools" aria-label="This mini-chapter"><a href="#'+exam+'/topic/'+id+'/lesson-notes">Read the notes</a><a href="#'+exam+'/topic/'+id+'/lesson-media">Watch / listen</a><a href="#'+exam+'/topic/'+id+'/lesson-figures">Source figures</a><a href="#'+exam+'/topic/'+id+'/study-notes">My notes</a></nav>'+readingKey(t.sections.map(function(s){return s.outline||s.points;}))+
    '<article class="card lesson-reading" id="lesson-notes" aria-label="Mini-chapter notes"><h2>'+esc(t.title)+'</h2>'+t.sections.map(function(s,i){return '<section class="note-group" id="section-'+i+'"><h3 class="note-heading">'+esc(s.outlineTitle||s.title)+'</h3>'+L.studyAnnotations.points(s.outline||s.points)+sources(s.outlineSources||s.sources)+'</section>';}).join('')+'</article>'+
-   '<section id="lesson-media" aria-label="Narrated explanation">'+film(t)+media(t)+'</section><div id="lesson-figures"></div>'+
+   '<section id="lesson-media" aria-label="Narrated explanation">'+filmLink+film(filmTopic)+(showRelated?'':media(t))+'</section><div id="lesson-figures"></div>'+
    (figures.length?'<h2>Source figures and reference pages</h2><p class="caption">Open any figure to enlarge it. Source geometry and labels are preserved.</p><div class="figure-grid">'+figures.map(function(f){var path=f.image||'assets/'+exam+'/figures/'+f.id+'.jpg';return '<figure><a href="'+path+'" target="_blank" rel="noopener"><img src="'+path+'" alt="'+esc(f.label)+'" loading="lazy"></a><figcaption><b>'+esc(f.label)+'</b><p>'+esc(f.notice)+'</p>'+sources([f.source])+'</figcaption></figure>';}).join('')+'</div>':'')+
    '<div class="card" id="study-notes"><h2>Your study notes</h2><label for="studyNote">Saved notes for this topic</label><textarea id="studyNote" placeholder="Add a question, example, or clarification…"></textarea><p id="noteStatus" class="caption">Notes stay in this browser and are included in Data exports.</p>'+button(X.state().read[t.id]?'Marked studied':'Mark this topic studied','id="markRead"')+'<p class="caption">Studied status is separate from checked mastery.</p></div>'+adjacent(t);
   var note=X.state().notes[t.id];el('studyNote').value=note?note.text:'';

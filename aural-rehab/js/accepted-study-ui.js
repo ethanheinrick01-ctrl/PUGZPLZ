@@ -25,6 +25,7 @@ function lessonHeadings(topic,exam='exam2'){
 function lessonTargetId(topic,hash){
  const parts=hash.split('/');if(!['#exam2','#exam3'].includes(parts[0])||parts[1]!=='topic'||parts[2]!==topic.id||!parts[3])return null;
  const target=parts[3];
+ if(topic.relatedFilm && target==='film-'+topic.relatedFilm)return 'lesson-media';
  if(/^section-\d+$/.test(target))return Number(target.slice(8))<topic.sections.length?target:null;
  if(['lesson-notes','lesson-media','lesson-figures','study-notes'].includes(target))return target;
  const concept=target.replace(/^e[23]-/,''),index=topic.sections.findIndex(section=>(section.concepts||[]).some(id=>id.replace(/^e[23]-/,'')===concept));
