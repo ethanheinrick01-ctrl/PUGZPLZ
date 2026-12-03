@@ -9,7 +9,7 @@
   function runLink(run,label){return `<a class="btn" href="#/topic/${run.status==='active'?'run':'results'}/${esc(run.id)}">${esc(label|| (run.status==='active'?'Resume':'View answers'))}</a>`;}
   function meter(n,total,label){return `<div class="focus-meter"><div><span>${esc(label)}</span><strong>${n}/${total}</strong></div><progress max="${total||1}" value="${n}" aria-label="${esc(label)}: ${n} of ${total}"></progress></div>`;}
   function badge(label,tone=''){return `<span class="focus-status ${tone}">${esc(label)}</span>`;}
-  function dashboard(s, bank=window.DX_EXAM1.items.filter(window.DXExamScope.eligible)){
+  function dashboard(s, bank=window.DX_EXAM1.items.filter(window.DXExamScope.eligible), nextAreaTitle){
     const P=window.DXFocusProgress;
     const plan=P.planReview(s,{kind:'smart'},bank);
     const roots=[...new Set(s.groups.flatMap(g=>g.rootIds))],concepts=[...new Set(s.groups.flatMap(g=>g.conceptIds))];
@@ -21,7 +21,7 @@
     if(activeReview){title='Your review is ready to continue';description='Pick up your saved questions, confidence and answers exactly where you left them.';action=runLink(activeReview,'Resume smart review');}
     else if(due){title=`${plural(due,'question')} to revisit`;description=`${s.objective.highConfidenceMisses?plural(s.objective.highConfidenceMisses,'confident miss')+' first. ':''}Work through unresolved misses and uncertain answers, then test the distinction with a different question.`;action=reviewButton('smart','Start smart review',null,true);}
     else if(pending){title='Finish reviewing your written answer';description='Your first response is saved. Compare it with the checklist before moving on.';action=writingLink(pending,'Review saved answer');}
-    else if(next){title=covered?'Keep working through your focus areas':'Start with one focus area';description=`Next uncovered area: ${next.title}. Your first answers will build both coverage and shared mastery.`;action=`<button class="btn primary" data-topic="focus-start" data-focus-mode="priority" data-focus-id="${esc(next.id)}">Practice ${esc(next.title)}</button>`;}
+    else if(next){title=nextAreaTitle || (covered?'Keep working through your focus areas':'Start with one focus area');description=`Next uncovered area: ${next.title}. Your first answers will build both coverage and shared mastery.`;action=`<button class="btn primary" data-topic="focus-start" data-focus-mode="priority" data-focus-id="${esc(next.id)}">Practice ${esc(next.title)}</button>`;}
     else if(weak&&plan.total){title='Turn coverage into mastery';description='You have answered every focus question. Use different questions to strengthen concepts that still need evidence.';action=reviewButton('smart','Build remaining mastery',null,true);}
     else if(nextWriting){title=nextWriting.status==='needs-retry'?'Try the written response again':'Keep building written recall';description='Retrieve the answer before opening the checklist. Written progress stays separate from automatic mastery.';action=`<button class="btn primary" data-topic="focus-start" data-focus-mode="${nextWriting.kind==='listing'?'listings':'clinical'}" data-focus-id="${esc(nextWriting.id)}">${nextWriting.kind==='listing'?'Practice the next listing':'Practice the next clinical case'}</button>`;}
     else{title='Your focus work is up to date';description='Try a fresh objective rehearsal or a full-format mock to check your work across the exam scope.';action=`<button class="btn primary" data-topic="focus-start" data-focus-mode="objective">Start fresh rehearsal</button>`;}

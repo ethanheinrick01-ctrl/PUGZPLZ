@@ -4,20 +4,46 @@
   const T = window.DX_EXAM2, C = window.DXExamConfig, D = window.DXFocusDashboard;
   const edition = 'final-focus-20261203';
   const content = window.DXFinalFocusContent;
+  const examOnePractice = 'Exam 1-style practice';
+  const caseCue = 'Instructor flagged the case for final prep';
+  const caseFramework = {
+    id:'e2-focus-case-framework', title:'Week 12 case worksheet · 8 parts', cue:caseCue,
+    note:'Nov. 20, 5:04–6:19. She recommended doing the other worksheet independently. Write an impression and justify the diagnosis before checking the eight parts.'
+  };
+  const impression = {
+    id:'e2-w12-integration-written', title:'Write a clinical impression', cue:caseCue,
+    note:'Nov. 20, 8:31–9:25. When lab time was short, she told the class to prioritize the diagnosis and clinical impression.'
+  };
+  const article = {
+    id:'e2-focus-article', title:'Interpret the assigned article', cue:'Instructor-confirmed test topic',
+    note:'Nov. 2. She said the article would be on the test and asked you to understand its premise. The written response is practice.'
+  };
+  const pfd = {
+    id:'e2-w10-pfd-domains-list', title:'Pediatric feeding disorder · 4 domains', cue:'Strong listing clue',
+    note:'The annotated Week 10 slide flags a listing. She repeated the definition on Oct. 26 around 24:49 and asked for a missing domain on Oct. 30.'
+  };
+  // Keep the original drill numbers used in saved activities. Study order spans both catalogs.
   const listings = [
-    ['e2-w10-pfd-domains-list','Pediatric feeding disorder · 4 domains'],
-    ['e2-focus-swallow-sequence','Swallowing · 4 phases'],
-    ['e2-focus-case-framework','Week 12 case worksheet · 8 parts'],
-    ['e2-20261023-056','Language · 5 domains'],
-    ['e2-20261023-057','Late talkers · 3 favorable signs'],
-    ['e2-20261023-061','Glasgow Coma Scale · 3 responses']
+    pfd,
+    {id:'e2-focus-swallow-sequence', title:'Swallowing · 4 phases', cue:'Lecture emphasis · Exam 1-style practice',
+      note:'Oct. 28. She asked students to distinguish oral preparation from oral transit. Listing all four in order rehearses that distinction.'},
+    caseFramework,
+    {id:'e2-20261023-056', title:'Language · 5 domains', cue:examOnePractice,
+      note:'Oct. 14. She named the five domains and revisited how they work together. The list-and-explain format comes from Exam 1.'},
+    {id:'e2-20261023-057', title:'Late talkers · 3 favorable signs', cue:examOnePractice,
+      note:'Oct. 16. She taught the signs as evidence for prognosis. Naming and illustrating all three is the lab exercise.'},
+    {id:'e2-20261023-061', title:'Glasgow Coma Scale · 3 responses', cue:examOnePractice,
+      note:'Oct. 21. She named the response categories while comparing scales. Use this as a short recall check.'}
   ];
   const clinical = [
-    ['e2-w12-integration-written','Write a clinical impression'],
-    ['e2-w12-differential-written','Weigh competing explanations'],
-    ['e2-w12-recommendations-written','Justify two recommendations'],
-    ['e2-w12-coding-written','Document a diagnosis and a service'],
-    ['e2-focus-article','Interpret the assigned article']
+    impression,
+    {id:'e2-w12-differential-written', title:'Weigh competing explanations', cue:'Week 12 case skill',
+      note:'Nov. 18 and 20. She asked what else could explain the findings and which observations would help decide.'},
+    {id:'e2-w12-recommendations-written', title:'Justify two recommendations', cue:'Week 12 case skill',
+      note:'Nov. 16. She required a link between each recommendation and an assessment finding. Two is the lab’s practice count.'},
+    {id:'e2-w12-coding-written', title:'Document a diagnosis and a service', cue:'In-class coding practice',
+      note:'Nov. 18. She practiced diagnosis and service coding. Both worksheets ask for a diagnosis code. Final code-memorization requirements remain open.'},
+    article
   ];
   const sectionNames = {areas:'Focus areas',listings:'Priority listings',clinical:'Clinical writing',objective:'Multiple choice',emphasis:'Repeated points',mocks:'Mocks',readings:'Focus readings'};
   const additions = [
@@ -39,7 +65,7 @@
   const groups = groupDefinitions.map(([id,title,concepts])=>({id,title,ids:concepts.flatMap(concept=>
     T.items.filter(q=>q.type==='mc' && !q.focusOnly && q.concept===concept).map(q=>q.id))}));
   const objectiveIds=groups.flatMap(g=>g.ids);
-  const listingIds=listings.map(r=>r[0]), caseIds=clinical.map(r=>r[0]);
+  const listingIds=listings.map(drill=>drill.id), caseIds=clinical.map(drill=>drill.id);
   const allowed=new Set([...objectiveIds,...listingIds,...caseIds]);
   const writingFeedback={
     'e2-w10-pfd-domains-list':'Check the link between intake for age and associated dysfunction. Each domain needs its own example.',
@@ -63,7 +89,7 @@
   const byId=new Map(bank.map(q=>[q.id,q]));
   const F={revision:edition,format:{revision:edition},items:items.map(q=>byId.get(q.id)),evidence,bank,groups,listingIds,caseIds,objectiveIds,objectivePoolIds:objectiveIds,sectionNames};
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const action=(mode,label,id='')=>`<button class="btn primary" data-topic="focus-start" data-focus-mode="${mode}" data-focus-id="${id}">${esc(label)}</button>`;
+  const action=(mode,label,id='',primary=true)=>`<button class="btn${primary?' primary':''}" data-topic="focus-start" data-focus-mode="${mode}" data-focus-id="${id}">${esc(label)}</button>`;
   const link=(key,title)=>`<a class="btn" href="#/topic/${key}">${esc(title)}</a>`;
   const number=i=>String(i+1).padStart(2,'0');
   const source=q=>q.src.map(entry=>esc(entry.loc)).join(' · ');
@@ -72,6 +98,30 @@
     `<a class="btn" href="#/topic/focus/${key}" data-topic="focus-jump" data-focus-target="focus-${target}">${sectionNames[key]}</a>`).join('')+link('focus/readings','Focus readings')+'</nav>';
   const back='<p class="focus-back">'+link('focus','← Exam focus')+'</p>';
   const section=(key,kicker,title,body)=>`<section id="focus-${anchor[key]}" class="focus-section" tabindex="-1"><p class="eyebrow">${kicker}</p><h2>${title}</h2>${body}</section>`;
+
+  function drillCue(drill,note=drill.note) {
+    return `<p class="small focus-drill-cue"><strong>${esc(drill.cue)}</strong> <span>${esc(note)}</span></p>`;
+  }
+  function studyOrder() {
+    const steps = [
+      {title:'Week 12 case', drill:caseFramework, note:'Nov. 20. Write the impression and defend your diagnosis.',
+        launch:'<a class="btn primary" href="#/topic/case-study/1">Open the guided case</a>',
+        parts:`<details class="focus-study focus-case-parts"><summary>Practice the case in parts</summary>
+          <div class="row">${action('listings','Recall the eight parts',caseFramework.id,false)}
+          ${action('clinical','Write an impression',impression.id,false)}</div></details>`},
+      {title:'Supraglottoplasty article', drill:article, note:'Nov. 2. Explain the premise in your own words.',
+        launch:action('clinical','Start article drill',article.id)},
+      {title:'Pediatric feeding disorder (PFD) listing', drill:pfd, note:'Marked Week 10 slide and in-class recall on Oct. 26 and 30.',
+        launch:action('listings','Write the PFD listing',pfd.id)}
+    ];
+    return `<section class="card focus-study-order" aria-labelledby="focus-order-title">
+      <h2 id="focus-order-title">What to study first</h2>
+      <ol>${steps.map(({title,drill,note,launch,parts})=>`<li>
+        <div class="focus-order-row"><div><h3>${esc(title)}</h3>${drillCue(drill,note)}</div>${launch}</div>
+        ${parts||''}
+      </li>`).join('')}</ol>
+    </section>`;
+  }
 
   const notes={
     feeding:['e2-pfd','Ask what the child can take by mouth for their age, then identify the domain that explains the concern.',
@@ -97,16 +147,22 @@
     }).join(''));
   }
   function lists(s){
-    const cards=listings.map(([id,title],i)=>{
+    const cards=listings.map((drill,i)=>{
+      const {id,title}=drill;
       const q=byId.get(id);
-      return `<article class="card"><p class="focus-number">${number(i)}</p><h3>${title}</h3>${D.writing(s.writing.listings[i])}<p>${esc(q.preview)}</p><details class="focus-study"><summary>Study the list</summary><ol>${q.rubric.map(v=>'<li>'+esc(v)+'</li>').join('')}</ol><p class="small">${source(q)}</p></details><div class="row">${action('listings','Write this list',id)}${link('learn/'+q.chapter,'Study chapter')}</div></article>`;
+      return `<article class="card"><p class="focus-number">${number(i)}</p><h3>${title}</h3>
+        ${drillCue(drill)}${D.writing(s.writing.listings[i])}<p>${esc(q.preview)}</p>
+        <details class="focus-study"><summary>Study the list</summary><ol>${q.rubric.map(v=>'<li>'+esc(v)+'</li>').join('')}</ol><p class="small">${source(q)}</p></details>
+        <div class="row">${action('listings','Write this list',id)}${link('learn/'+q.chapter,'Study chapter')}</div></article>`;
     }).join('');
     return section('listings','Recall it without choices','Priority listings',D.writingSummary(s.writing.listings,'listings')+
-      '<p>Write each set from memory or open its study card first. The PFD listing is flagged on your Week 10 slide.</p><div class="row">'+action('listings','Practice all six listings')+link('focus-paper/listings','Printable listing practice')+'</div><div class="focus-grid">'+cards+'</div>');
+      '<p>Write each set from memory or open its study card first.</p><div class="row">'+action('listings','Practice all six listings')+link('focus-paper/listings','Printable listing practice')+'</div><div class="focus-grid">'+cards+'</div>');
   }
   function cases(s){
     const steps=[['Finding','What did the client do, or what did the source report?'],['Interpretation','What does that evidence suggest?'],['Alternative','What else could account for the finding?'],['Decision','What can you justify, and what still needs checking?']];
-    const cards=clinical.map(([id,title],i)=>`<article class="card"><span class="focus-number">${number(i)}</span><div><h3>${title}</h3>${D.writing(s.writing.clinical[i])}<p>${esc(byId.get(id).preview)}</p></div>${action('clinical','Write your response',id)}</article>`).join('');
+    const cards=clinical.map((drill,i)=>`<article class="card"><span class="focus-number">${number(i)}</span>
+      <div><h3>${esc(drill.title)}</h3>${drillCue(drill)}${D.writing(s.writing.clinical[i])}<p>${esc(byId.get(drill.id).preview)}</p></div>
+      ${action('clinical','Write your response',drill.id)}</article>`).join('');
     return section('clinical','Explain the assessment decision','Clinical writing',D.writingSummary(s.writing.clinical,'written prompts')+
       '<div class="card focus-method"><h3>A useful way to organize your answer</h3><ol class="focus-method-steps">'+steps.map(([h,t])=>`<li><strong>${h}</strong><span>${t}</span></li>`).join('')+'</ol><p class="small">Answer the parts the prompt asks for. After submitting, compare your first response with the checklist and a worked answer.</p><div class="row">'+action('clinical','Practice all five prompts')+link('case-study/1','Guided eight-part case')+link('focus-paper/clinical','Printable clinical practice')+'</div></div><div class="focus-case-list">'+cards+'</div>');
   }
@@ -122,18 +178,20 @@
     const sections={areas:()=>areas(s),listings:()=>lists(s),clinical:()=>cases(s),objective:()=>objective(s),
       emphasis:repeated,mocks:()=>section('mocks','Independent practice','Full-format rehearsals',C.finalExam.menu(runs))};
     if(Object.hasOwn(sections,key))return back+sections[key]();
-    return window.DXGuideDesign.legend(T.guide)+D.dashboard(s,bank)+D.active(s.activeRuns)+format+nav+
+    return studyOrder()+window.DXGuideDesign.legend(T.guide)+D.dashboard(s,bank,'Next multiple-choice focus area')+D.active(s.activeRuns)+format+nav+
       Object.values(sections).map(render=>render()).join('')+D.history(s.history);
   };
   F.paper=function(mode){
-    const ids=mode==='listings'?listingIds:mode==='clinical'?caseIds:mode==='objective'?groups.flatMap(g=>[g.ids[2],g.ids[12]]):null;
+    const written=mode==='listings'?listings:mode==='clinical'?clinical:null;
+    const ids=written?written.map(drill=>drill.id):mode==='objective'?groups.flatMap(g=>[g.ids[2],g.ids[12]]):null;
     if(!ids)return back+'<p>Choose a printable set in Exam focus.</p>';
     const title={listings:'Priority listing practice',clinical:'Clinical written-response practice',objective:'Multiple-choice practice'}[mode];
     return `<section class="card">${link('focus/'+mode,'Back to '+sectionNames[mode])}<h2>${title}</h2><p>${ids.length} questions · Name __________________ Date __________</p><button class="btn" data-topic="print">Print / Save PDF</button></section>`+ids.map((id,i)=>{
       const q=byId.get(id);
       const space=q.type==='mc'?'<ol type="A">'+q.options.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>':
         Array(mode==='clinical'?8:q.rubric.length).fill('<p class="focus-write-line">__________________________________________________</p>').join('');
-      return `<article class="card paper-question"><h3>${i+1}. ${esc(q.stem)}</h3>${space}</article>`;
+      const cue=written?`<p class="small focus-drill-cue"><strong>${esc(written[i].cue)}</strong></p>`:'';
+      return `<article class="card paper-question"><h3>${i+1}. ${esc(q.stem)}</h3>${cue}${space}</article>`;
     }).join('');
   };
 
