@@ -23,11 +23,26 @@
    var seen={},last={};S.load().attempts.forEach(function(a){last[a.i]=a.t;});
    var p=U.shuffle(pool(topic,figures).filter(function(i){return !concepts||concepts.indexOf(i.c)>=0;}));
    p.sort(function(a,b){return (last[a.id]||0)-(last[b.id]||0);});
-   var out=[];p.forEach(function(i){if(out.length<n&&!seen[i.c]){out.push(i.id);seen[i.c]=true;}});
-   p.forEach(function(i){if(out.length<n&&out.indexOf(i.id)<0)out.push(i.id);});return out;
+   var out=[],blend=false;
+   // In a mixed Final practice set, include a classroom prompt and a different
+   // practice item when available. Keep the least-recent ordering within each.
+   if(scope==='exam3' && n>=2){
+    var classroom=p.find(i=>i.reviewType==='kahoot');
+    if(classroom){
+     var other=p.find(i=>i.reviewType!=='kahoot' && i.c!==classroom.c) || p.find(i=>i.reviewType!=='kahoot');
+     if(other){
+      out.push(classroom.id,other.id);seen[classroom.c]=true;seen[other.c]=true;blend=true;
+     }
+    }
+   }
+   p.forEach(function(i){if(out.length<n&&!seen[i.c]){out.push(i.id);seen[i.c]=true;}});
+   p.forEach(function(i){if(out.length<n&&out.indexOf(i.id)<0)out.push(i.id);});
+   if(!blend)return out;
+   var picked=new Set(out);
+   return p.filter(i=>picked.has(i.id)).map(i=>i.id);
   }
   function scheduleRetry(r,t){
-   if(['topic','review','mixed','figures'].indexOf(r.kind)<0)return;
+   if(['topic','review','mixed','figures','focus-concepts'].indexOf(r.kind)<0)return;
    if(t.grade.ok&&t.confidence!=='l')return;
    var repeats=r.tasks.filter(function(q){return q.retry&&q.item.c===t.item.c;}).length;
    if(repeats>=2)return;

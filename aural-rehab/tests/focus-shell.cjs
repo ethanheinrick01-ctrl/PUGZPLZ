@@ -5,7 +5,7 @@ const {loadLab,ROOT}=require('./load.cjs');
 const {L}=loadLab();
 const D=L.EXAM2_DATA,F=D.finalMocks,X=L.exam2;
 // Expose private presentation helpers in this test runtime only.
-const source=fs.readFileSync(path.join(ROOT,'js/ui/exam2.js'),'utf8').replace('L.exam2UI={render:render}', 'L.exam2UI={render:render,focusState:focusState}');
+const source=fs.readFileSync(path.join(ROOT,'js/ui/exam2.js'),'utf8').replace('L.exam2UI={render:render}', 'L.exam2UI={render:render,focusState:focusView.state}');
 new Function('window',source)(undefined);
 global.location={hash:'#exam2/focus'};
 const fields={e2body:{innerHTML:''},focusSearch:{value:''},focusFilter:{value:'all'},focusCount:{textContent:''},allFinalCoverage:{}};

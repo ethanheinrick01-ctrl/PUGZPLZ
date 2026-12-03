@@ -17,80 +17,22 @@
   base('guide','Exam 2 guide','Full explanations and source figures, organized by the supplied lectures.');
   el('e2body').innerHTML='<div class="card">'+D.topics.map(function(t){return '<h2>'+link(esc(t.title),'topic/'+t.id)+'</h2><ul>'+t.sections.map(function(s,i){return '<li><a href="#exam2/topic/'+t.id+'/section-'+i+'">'+esc(s.title)+'</a></li>';}).join('')+'</ul>';}).join('')+'</div>';
  }
- function finalProgress(ids){
-  var seen={};X.state().runs.forEach(function(r){r.tasks.forEach(function(t){if(t.checked&&!t.retry&&ids.indexOf(t.item.id)>=0)seen[t.item.id]=true;});});
-  return Object.keys(seen).length;
- }
  function startFinal(form){
   var F=D.finalMocks,def=F.forms.find(function(f){return f.id===form;});if(!def)return;
   var r=X.start('final-mock','Exam 2 · '+def.label+' · 65 questions',def.items);
   r.formId=def.id;r.formVersion=def.version;X.touch(r);go('run/'+r.id);
  }
- function focusState(g,st,review){
-  var cs=Array.from(new Set(g.topics.flatMap(function(id){return topic(id).concepts;})));
-  var mastered=cs.filter(function(c){return st[c].status==='mastered';}).length;
-  var needsReview=cs.some(function(c){return review.indexOf(c)>=0;});
-  var checked=finalProgress(g.coverageItems),started=checked||cs.some(function(c){return st[c].att>0;});
-  return {concepts:cs,mastered:mastered,checked:checked,review:needsReview,status:mastered===cs.length?'mastered':started?'progress':'new'};
- }
- function focusRecord(g,r,st){
-  return '<div class="focus-record"><p><b>'+({mastered:'Mastered',progress:'In progress',new:'Not started'})[r.status]+'</b>'+(r.review?' · Review due':'')+'</p><progress max="'+r.concepts.length+'" value="'+r.mastered+'" aria-label="'+esc(g.title)+' concepts mastered"></progress><p>'+r.mastered+'/'+r.concepts.length+' concepts mastered · '+r.checked+'/'+g.coverageItems.length+' coverage questions checked</p><details><summary>Concept checklist</summary><label class="focus-choice"><input type="checkbox" data-focus-all="'+g.id+'"> Select all in this section</label><ul class="focus-choices">'+r.concepts.map(function(c){var t=D.topics.find(function(t){return t.concepts.indexOf(c)>=0;}),name=esc(D.conceptNames[c]),available=X.pool(t.id).some(function(i){return i.c===c;});return '<li><label class="focus-choice"><input type="checkbox" data-focus-concept="'+c+'" data-focus-section="'+g.id+'" '+(!available?'disabled':'')+'> '+name+'</label> · '+esc(st[c].status)+' · <a href="#exam2/topic/'+t.id+'/'+c+'" aria-label="Study '+name+'">Study</a></li>';}).join('')+'</ul></details></div>';
- }
- function focusSelection(){
-  return '<section class="card focus-selection" aria-label="Practice selected concepts"><h2>Practice selected concepts</h2><p>Choose concepts in the checklists. On the Focus page, you can mix concepts from different sections.</p><div class="controls"><label>Questions per concept <select id="focusPerConcept"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8" selected>8</option></select></label><button class="btn primary" id="focusSelectedStart" disabled>Practice selected concepts</button><button class="btn" id="focusSelectedClear" disabled>Clear selection</button></div><p id="focusSelectedStatus" role="status">0 concepts selected</p><p class="caption">Misses and low-confidence answers may add follow-up questions from your selected concepts.</p></section>';
- }
- function bindFocus(){
-  main.querySelectorAll('[data-focus-check]').forEach(function(b){b.onclick=function(){
-   var g=D.finalMocks.groups.find(function(g){return g.id===b.dataset.focusCheck;}),st=E.conceptStats(),r=focusState(g,st,[]);
-   var cs=r.concepts.filter(function(c){return st[c].status!=='mastered';});
-   begin('topic',g.title+' · concept practice',X.select(null,8,false,cs.length?cs:r.concepts));
-  };});
-  main.querySelectorAll('[data-final-coverage]').forEach(function(b){b.onclick=function(){var g=D.finalMocks.groups.find(function(g){return g.id===b.dataset.finalCoverage;});begin('focus-coverage','Exam 2 focus · '+g.title,g.coverageItems);};});
-  if(el('allFinalCoverage'))el('allFinalCoverage').onclick=function(){begin('focus-coverage','Exam 2 · complete verified review coverage',D.finalMocks.coverageItems);};
-  if(el('focusSelectedStatus')){
-   var boxes=Array.from(main.querySelectorAll('[data-focus-concept]')),groups=Array.from(main.querySelectorAll('[data-focus-all]')),pool=X.pool();
-   function selected(){return boxes.filter(function(b){return b.checked;}).map(function(b){return b.dataset.focusConcept;});}
-   function update(){
-    var cs=selected(),n=+el('focusPerConcept').value,total=cs.reduce(function(sum,c){return sum+Math.min(n,pool.filter(function(i){return i.c===c;}).length);},0);
-    el('focusSelectedStatus').textContent=cs.length+' concept'+(cs.length===1?'':'s')+' selected · '+total+' question'+(total===1?'':'s');
-    el('focusSelectedStart').disabled=!total;el('focusSelectedClear').disabled=!cs.length;
-    groups.forEach(function(b){var group=boxes.filter(function(x){return x.dataset.focusSection===b.dataset.focusAll&&!x.disabled;}),checked=group.filter(function(x){return x.checked;}).length;b.checked=!!group.length&&checked===group.length;b.indeterminate=checked>0&&checked<group.length;});
-   }
-   boxes.forEach(function(b){b.onchange=update;});
-   groups.forEach(function(b){b.onchange=function(){boxes.forEach(function(x){if(x.dataset.focusSection===b.dataset.focusAll&&!x.disabled)x.checked=b.checked;});update();};});
-   el('focusPerConcept').onchange=update;
-   el('focusSelectedClear').onclick=function(){boxes.forEach(function(b){b.checked=false;});update();};
-   el('focusSelectedStart').onclick=function(){var cs=selected(),n=+el('focusPerConcept').value,ids=U.shuffle(cs.flatMap(function(c){return X.select(null,n,false,[c]);}));if(ids.length)begin('topic','Exam 2 · selected concepts',ids,null,cs);};
-   update();
-  }
- }
- function focusReading(g){
-  var F=D.finalMocks,done=finalProgress(g.coverageItems);
-  return '<section class="focus-reading" id="focus-'+g.id+'"><span class="eyebrow">'+g.count+' questions per mock · '+g.coverageItems.length+' in full section practice</span><h2>'+esc(g.title)+'</h2><div class="focus-note-stack">'+g.noteSections.map(function(section){return '<section class="focus-note-group"><h2>'+esc(section.title)+'</h2>'+L.studyAnnotations.points(section.outline||section.points.map(function(p){return esc(p);}))+'</section>';}).join('')+'</div><div class="focus-recap"><b>Connect this section</b><p>'+esc(({CI:'A candidacy number is meaningful only with its age group, test and listening condition. Trace the signal and explain each component’s role.',NF:'Use the named scale, age band and domain. Explain why detection, active listening and meaningful understanding are different.',SA:'Describe the axes and the relation shown. Explain why energy, audibility and intelligibility are not interchangeable.',AT:'Identify both the stimulus and the required response. Then distinguish the skill level, training approach, activity type and difficulty variable.',VS:'Name the factor that changed and explain how it affects usable visual information. Keep language, English coding and phonemic cueing distinct.'})[g.id])+'</p></div><p>'+done+'/'+g.coverageItems.length+' section questions checked</p><div class="controls">'+button('Practice full section · '+g.coverageItems.length,'data-final-coverage="'+g.id+'"')+'</div><details><summary>Learn these topics · notes, animations and ordinary practice</summary><div class="controls">'+g.topics.map(function(id){return link(esc(topic(id).title),'topic/'+id);}).join('')+'</div></details><details><summary>Directly tested review targets · '+g.slots.length+'</summary><ul>'+g.slots.map(function(id){var slot=F.slots.find(function(s){return s.id===id;});return '<li>'+esc(slot.label)+'</li>';}).join('')+'</ul></details>'+sources(g.sources)+'</section>';
- }
  function focusFigures(){var F=D.finalMocks;return '<section class="card"><h2>Required figures and tables</h2><p>The eight named review figures/tables plus the manual-system comparison assigned in Lecture 7. Open an image to enlarge it; original page access is below each image.</p><div class="figure-grid">'+F.figures.map(function(f){return '<figure><a href="assets/exam2/figures/'+f.id+'.jpg" target="_blank" rel="noopener"><img src="assets/exam2/figures/'+f.id+'.jpg" alt="'+esc(f.label)+'" loading="lazy"></a><figcaption>'+esc(f.label)+sources([f.source])+'</figcaption></figure>';}).join('')+'</div></section>';}
  function focusQualifications(){var F=D.finalMocks;return '<details class="card"><summary>Source qualifications and scope notes</summary><ul>'+F.conflicts.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul></details><details class="card"><summary>Earlier and optional practice</summary><p>Writing is optional enrichment and is not part of these Exam 2 simulations. Earlier partial runs retain their original questions and scoring.</p><div class="controls">'+link('Earlier partial practice set','partial')+link('Optional writing workshop','writing')+'</div></details>';}
- function focus(id){
-  var F=D.finalMocks;if(!F)return practice();
-  var all=F.coverageItems,checked=finalProgress(all);
-  var st=E.conceptStats(),review=X.review().map(function(r){return r.c;}),records=F.groups.map(function(g){return focusState(g,st,review);});
-  var g=F.groups.find(function(g){return g.id===id;});
-  if(g){
-   var r=records[F.groups.indexOf(g)];base('focus',esc(g.title),'');
-   el('e2body').innerHTML='<p class="focus-crumb"><a href="#exam2/focus">Exam focus</a> / '+esc(g.title)+'</p><section class="card focus-summary"><h2>This section’s mastery</h2>'+focusRecord(g,r,st)+'<div class="controls">'+button(r.mastered===r.concepts.length?'Practice concepts':'Check remaining concepts','data-focus-check="'+g.id+'"')+'</div><p class="caption">Up to eight questions using the existing concept practice. Reading and coverage checks are separate from mastery.</p></section>'+focusSelection()+readingKey(g.noteSections)+focusReading(g)+'<p>'+link('← All Focus sections','focus')+link('Mock exams · 65 questions','mocks')+'</p>';
-   bindFocus();return;
-  }
-  var cs=Array.from(new Set(records.flatMap(function(r){return r.concepts;}))),mastered=cs.filter(function(c){return st[c].status==='mastered';}).length,sections=records.filter(function(r){return r.status==='mastered';}).length;
-  var next=F.groups.find(function(g,i){return records[i].status!=='mastered';})||F.groups[0];
-  var active=X.state().runs.slice().reverse().find(function(r){return (r.kind==='focus-coverage'||r.kind==='final-mock')&&!X.score(r).complete;});
-  base('focus','Exam focus',F.groups.length+' focused sections · '+cs.length+' concepts · '+F.coverageItems.length+' coverage questions.');
-  el('e2body').innerHTML='<section class="card focus-summary"><h2>Your Focus mastery</h2><div class="focus-metrics">'+[[sections,F.groups.length,'Sections mastered'],[mastered,cs.length,'Concepts mastered'],[finalProgress(F.coverageItems),F.coverageItems.length,'Coverage questions checked']].map(function(m){return '<div><b>'+m[0]+'/'+m[1]+'</b><span>'+m[2]+'</span><progress max="'+m[1]+'" value="'+m[0]+'" aria-label="'+m[2]+'"></progress></div>';}).join('')+'</div><div class="controls"><a class="btn primary" href="#exam2/'+(active?'run/'+active.id:'focus/'+next.id)+'">'+esc(active?'Resume: '+active.title:'Continue: '+next.title)+'</a><a class="btn" href="#exam2/data">Back up progress</a>'+link('Mock exams · 65 questions','mocks')+'</div><p class="caption">Saved in this browser · drafts and feedback resume after reopening.</p></section><div class="focus-filters"><label>Filter focus sections<input type="search" id="focusSearch" placeholder="Topic, concept or section"></label><label>Progress<select id="focusFilter"><option value="all">All focus sections</option><option value="new">Not started</option><option value="progress">In progress</option><option value="unmastered">Not mastered</option><option value="mastered">Mastered</option><option value="review">Needs review</option></select></label></div>'+focusSelection()+'<p id="focusCount" role="status">'+F.groups.length+' focus sections</p><div class="focus-index">'+F.groups.map(function(g,i){var r=records[i];return '<section class="card focus-index-card" data-focus-card="'+g.id+'"><span class="eyebrow">Section '+(i+1)+' · '+g.coverageItems.length+' coverage questions</span><h2><a href="#exam2/focus/'+g.id+'">'+esc(g.title)+'</a></h2>'+focusRecord(g,r,st)+'<div class="controls">'+link('Study this section','focus/'+g.id)+button(r.status==='mastered'?'Practice concepts':'Check remaining concepts','data-focus-check="'+g.id+'"')+'</div></section>';}).join('')+'</div><details class="card"><summary>How Focus progress works</summary><p>Concept mastery uses your existing course history and independent, unhinted answers. A section is mastered when every mapped concept is mastered. A later miss still appears in Review.</p><p>Coverage counts show which questions you have checked, whether right or wrong. Reading and checking every coverage question do not by themselves establish mastery. Concept checks start up to eight ordinary questions; the complete coverage sets stay available below.</p></details><details class="card"><summary>Complete coverage practice · '+F.coverageItems.length+' questions</summary>'+'<section class="card"><h2>Cover every verified review target</h2><p>'+all.length+' coverage questions. The mocks use separate questions on the same learning targets. Each section below launches its complete fixed set, so smaller named targets are not lost in a random sample.</p><p><b>'+checked+'/'+all.length+' questions checked</b> · Checking is separate from answering correctly or earning mastery.</p><progress max="'+all.length+'" value="'+checked+'" aria-label="Focus questions checked"></progress>'+button('Start all '+all.length+' coverage questions','id="allFinalCoverage"')+'</section>'+'</details><details class="card"><summary>Required figures and tables</summary>'+focusFigures()+'</details>'+focusQualifications();
-  function filter(){var q=el('focusSearch').value.trim().toLowerCase(),mode=el('focusFilter').value,count=0;
-   main.querySelectorAll('[data-focus-card]').forEach(function(card,i){var g=F.groups[i],r=records[i],text=[g.title].concat(g.noteSections.map(function(s){return s.title;}),r.concepts.map(function(c){return D.conceptNames[c];})).join(' ').toLowerCase();var show=text.indexOf(q)>=0&&(mode==='all'||mode===r.status||mode==='unmastered'&&r.status!=='mastered'||mode==='review'&&r.review);card.hidden=!show;if(show)count++;});
-   el('focusCount').textContent=count+' focus section'+(count===1?'':'s')+(count?'':' · No sections match these filters.');
-  }
-  el('focusSearch').oninput=filter;el('focusFilter').onchange=filter;bindFocus();
- }
+ var focusView=L.createFocusView('exam2',D,X,V,{
+  label:'Exam 2',mocks:'mocks',resumeKinds:['focus-coverage','final-mock'],
+  coverageNote:'The mocks use separate questions on the same learning targets. Each section has a complete fixed set for practicing every named target.',
+  sectionIntro:g=>g.count+' questions per mock',
+  recap:g=>({CI:'A candidacy number is meaningful only with its age group, test and listening condition. Trace the signal and explain each component’s role.',NF:'Use the named scale, age band and domain. Explain why detection, active listening and meaningful understanding are different.',SA:'Describe the axes and the relation shown. Explain why energy, audibility and intelligibility are not interchangeable.',AT:'Identify both the stimulus and the required response. Then distinguish the skill level, training approach, activity type and difficulty variable.',VS:'Name the factor that changed and explain how it affects usable visual information. Keep language, English coding and phonemic cueing distinct.'})[g.id],
+  targets:g=>g.slots.map(id=>({label:D.finalMocks.slots.find(slot=>slot.id===id).label})),
+  afterIndex:function(){return '<details class="card"><summary>Required figures and tables</summary>'+focusFigures()+'</details>'+focusQualifications();}
+ });
+ function focus(id){if(!D.finalMocks)return practice();focusView.render(main,D.finalMocks,id);}
  function mocks(){
   var F=D.finalMocks;if(!F)return practice();
   base('mocks','Mock exams','Three fixed forms · 65 questions each.');

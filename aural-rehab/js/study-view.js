@@ -32,9 +32,9 @@ L.createStudyView=function(exam,D,X){
  function source(code,open){
   var p=D.sourcePages[code];
   if(!p)return '<p>'+esc(L.srcLabel(code))+'</p>';
-  return '<details class="source-card"'+(open?' open':'')+'><summary>'+esc(p.label)+'</summary><p><a href="'+esc(p.href)+'" target="_blank" rel="noopener">'+(p.citationOnly?'View source citation':'Open original at this location')+'</a></p>'+
+  return '<details class="source-card"'+(open?' open':'')+'><summary>'+esc(p.label)+'</summary><p><a href="'+esc(p.href)+'" target="_blank" rel="noopener">'+(p.linkLabel?esc(p.linkLabel):(p.citationOnly?'View source citation':'Open original at this location'))+'</a></p>'+
    (p.image?'<a href="'+esc(p.image)+'" target="_blank" rel="noopener"><img src="'+esc(p.image)+'" alt="'+esc(p.label)+'" loading="lazy"></a>':'')+
-   '<details'+(open&&!p.image?' open':'')+'><summary>'+ (p.citationOnly?'Source note':'Source text'+(!p.image?' (automatic transcript)':''))+'</summary><div class="source-text">'+(/^#exam[23]\/(?:topic|focus|mocks)/.test(location.hash)?L.studyAnnotations.source(code,p.text):esc(p.text))+'</div></details>'+(p.note?'<p class="caption">'+esc(p.note)+'</p>':'')+'</details>';
+   '<details'+(open&&!p.image?' open':'')+'><summary>'+ (p.textLabel?esc(p.textLabel):(p.citationOnly?'Source note':'Source text'+(!p.image?' (automatic transcript)':'')))+'</summary><div class="source-text">'+(/^#exam[23]\/(?:topic|focus|mocks)/.test(location.hash)?L.studyAnnotations.source(code,p.text):esc(p.text))+'</div></details>'+(p.note?'<p class="caption">'+esc(p.note)+'</p>':'')+'</details>';
  }
  function sources(codes,open){return '<details class="sources"'+(open?' open':'')+'><summary>Direct source material · '+codes.map(function(c){return esc(L.srcLabel(c));}).join(' · ')+'</summary>'+codes.map(function(c,i){return source(c,open&&i===0);}).join('')+'</details>';}
  function begin(kind,title,ids,writing,conceptScope){if(exam==='exam3'&&!conceptScope)conceptScope=Array.from(new Set(ids.map(function(id){return E.resolve(E.currentRef(id)).c;})));var r=X.start(kind,title,ids,writing,null,conceptScope);go('run/'+r.id);}
