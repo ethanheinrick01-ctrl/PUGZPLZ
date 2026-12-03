@@ -86,9 +86,10 @@
     if(C.finalExam && view==='test')return heading('COMD 4756 · Final exam','Final mock exams','Practice the Week 8–12 material and write a clinical impression independently.');
     if(C.finalExam && view==='paper')return heading('COMD 4756 · Printable form',window.DXFinalExam.forms.find(f=>f.id===window.location.hash.split('/')[3])?.title || 'Final mock exams','15 multiple choice · 1 independent case');
     if (view === 'home' || view === 'guide') return heading('COMD 4756 · Exam 2','Study','Choose a chapter, continue a saved activity, or practice the skills you have studied.');
+    if (view === 'focus-paper' && C.focusPractice) return heading('','Exam focus','Printable practice');
     if (view === 'focus') {
       const section=C.focusPractice?.sectionNames[String(window.location.hash).split('/')[3]];
-      return heading(entry?'COMD 4756 · Exam 2':'',entry?escape(entry.section.h):section||'Exam focus',
+      return heading(entry?'COMD 4756 · Exam 2':'',entry?escape(entry.section.h):section==='Focus readings'?section:'Exam focus',
         entry?escape(entry.chapter.title):section?'':'See what you have covered, strengthen what needs work, and keep your next step in view.');
     }
     return prior.header(view,chapter,heading);
@@ -126,9 +127,30 @@
     return `<section class="card dx-dashboard-summary"><h2>Your Focus mastery</h2><div class="dx-focus-metrics"><div><b>${mastered}/${all.filter(item=>item.total>0).length}</b><span>Sections with linked skills mastered</span></div><div><b>${masteredConcepts}/${linked.length}</b><span>Linked concepts mastered</span></div><div><b>${due}</b><span>Sections needing review</span></div></div><p class="small">These sections use the existing course mastery record. Additional readings with practice pending do not count toward mastery. Earned mastery stays earned when a later miss adds review.</p><div class="row"><a class="btn primary" href="#/topic/focus/${encodeURIComponent(next.key)}">Continue</a><a class="btn" href="#/topic/backup">Back up progress</a><a class="btn" href="#/topic/test">Mock exams</a></div></section><p class="dx-scope-notice">Study targets from the current packet; final Exam 2 scope and format remain unconfirmed.</p><form class="dx-focus-filters" role="search" aria-label="Filter focus sections"><label for="dx-focus-search">Filter focus sections<input id="dx-focus-search" type="search" value="${escape(filters.query)}" placeholder="Term, section or skill" autocomplete="off"></label><label for="dx-focus-status">Progress<select id="dx-focus-status">${[['all','All sections'],['new','Not started'],['learning','In progress'],['mastered','Mastered'],['review','Needs review'],['reading','Practice pending']].map(([value,label])=>`<option value="${value}"${filters.status===value?' selected':''}>${label}</option>`).join('')}</select></label></form><p class="small" id="dx-focus-count" role="status" aria-live="polite"></p><div class="dx-focus-list">${all.map(record=>`<article class="card dx-focus-row" data-focus-key="${record.key}"><div class="dx-focus-copy"><p class="eyebrow">${escape(record.chapter.title)}</p><h2><a href="#/topic/focus/${encodeURIComponent(record.key)}">${escape(record.section.h)}</a></h2><div class="row"><a class="btn primary" href="#/topic/focus/${encodeURIComponent(record.key)}">Study this section</a>${checkAction(record)}</div></div><div class="dx-focus-record">${progress(record)}${skillDetails(record,values)}</div></article>`).join('')}</div><section class="card dx-filter-empty" hidden><h2>No matching sections</h2><p>Try another search or show all sections.</p><button class="btn" type="button" data-dx-clear-focus>Clear filters</button></section><details class="dx-focus-targets card"><summary>Study targets from the packet</summary><p>These are study targets from the packet, not a confirmed exam blueprint.</p>${targets?.outerHTML || ''}</details>${packetDisclosure(template.content)}`;
   };
 
-  function installHeader() {
+  // Keep the actual course header and its theme control so Focus can use the Exam 1 layout.
+  let courseHeader;
+  function installHeader(focusLayout) {
     const host = document.querySelector('.topin'), nav = document.querySelector('.top .nav');
-    if (!host || !nav || host.dataset.dxShell) return;
+    if (!host || !nav) return;
+    if (!courseHeader && host.childNodes) {
+      courseHeader={children:[...host.childNodes], navigation:[...nav.childNodes], label:nav.getAttribute('aria-label')};
+    }
+    if (focusLayout && courseHeader) {
+      if (host.dataset.dxShell !== 'focus') {
+        host.replaceChildren(...courseHeader.children);
+        nav.replaceChildren(...courseHeader.navigation);
+        nav.setAttribute('aria-label',courseHeader.label);
+        host.dataset.dxShell='focus';
+      }
+      nav.querySelectorAll('a').forEach(link=>{
+        const current=link.dataset.r==='topic/focus';
+        link.classList.toggle('active',current);
+        if(current)link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      });
+      return;
+    }
+    if (host.dataset.dxShell === 'true') return;
     const theme = document.getElementById('themebtn');
     const identity = document.createElement('div'); identity.className = 'dx-identity';
     identity.innerHTML = `<a class="brand" href="#/topic/home">COMD 4756<span>Diagnostics · Exam 2</span></a><details class="dx-tools"><summary>Tools</summary><div class="dx-tools-menu"><a href="#/topic/practice">Practice builder</a><a href="#/topic/cases">Case decisions</a>${C.finalExam?'<a href="#/topic/test">Final mock exams</a>':C.examPrepHidden?'':'<a href="#/topic/test">Mock exams</a>'}<a href="#/topic/sources">Sources and coverage</a><a href="#/topic/progress">Saved activity history</a><a href="#/topic/backup">Backup and restore</a><a href="#/tools">Numerical tools</a><a href="index.html#/topic/home">Exam 1</a><a href="../">All labs</a></div></details>`;
@@ -138,19 +160,20 @@
     host.replaceChildren(identity,nav); host.dataset.dxShell='true';
   }
   function updateNavigation() {
-    installHeader();
     const tab = activeTab(window.location.hash,currentAPI?.state?.topics?.exam2?.runs);
+    const view = String(window.location.hash).replace(/^#\/?/,'').split('/');
+    const run = currentAPI?.state?.topics?.exam2?.runs?.[view[2]];
+    const mockView = C.finalExam && view[0]==='topic' && (
+      ['test','paper','focus-paper'].includes(view[1]) || (view[1]==='focus'&&!currentSection()&&view[2]!=='readings') ||
+      (['run','results'].includes(view[1]) && (run?.scoreMode===C.finalExam.mode||run?.type==='focus')));
+    const focusLayout=mockView && (view[1]==='focus' || view[1]==='focus-paper' ||
+      (['run','results'].includes(view[1]) && run?.type==='focus'));
+    installHeader(focusLayout);
+    document.body.classList?.toggle('dx-exam-header',!focusLayout);
     document.querySelectorAll('[data-dx-tab]').forEach(link=>{
       if (link.dataset.dxTab === tab) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     });
-    const view = String(window.location.hash).replace(/^#\/?/,'').split('/');
-    // The authored final forms inherit Exam 1's actual mock stylesheet.
-    // The shared Exam 2 header remains navigable on both presentations.
-    const run = currentAPI?.state?.topics?.exam2?.runs?.[view[2]];
-    const mockView = C.finalExam && view[0]==='topic' && (
-      ['test','paper'].includes(view[1]) || (view[1]==='focus'&&!currentSection()&&view[2]!=='readings') ||
-      (['run','results'].includes(view[1]) && (run?.scoreMode===C.finalExam.mode||run?.type==='focus')));
     document.body.classList?.toggle('dx-exam2-shell',!mockView);
     document.body.dataset.dxView = view[0]==='topic' ? view[1] || 'home' : view[0] || 'home';
   }
@@ -211,7 +234,6 @@
   }
   window.DXTopic.render = function (api,parts) {
     currentAPI=api;
-    if(C.focusPractice && parts[0]==='focus-paper'){parts=['focus']; window.location.hash='#/topic/focus';}
     if (C.examPrepHidden && (C.finalExam?['focus','focus-paper','exams','exam']:['focus','focus-paper','test','paper','exams','exam']).includes(parts[0])) {
       parts=['home']; window.location.hash='#/topic/home';
     }

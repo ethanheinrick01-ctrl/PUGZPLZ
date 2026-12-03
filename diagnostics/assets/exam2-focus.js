@@ -2,50 +2,33 @@
 (function () {
   'use strict';
   const T = window.DX_EXAM2, C = window.DXExamConfig, D = window.DXFocusDashboard;
+  const edition = 'final-focus-20261203';
+  const content = window.DXFinalFocusContent;
   const listings = [
-    ['e2-w10-pfd-domains-list','Pediatric feeding disorder','Instructor repeated the four domains. Your annotated slide flags a listing question.'],
-    ['e2-focus-swallow-sequence','Phases of swallowing','Retrieve each phase in order and describe its job.'],
-    ['e2-focus-case-framework','Week 12 case framework','Recall the eight decisions from the two class activities.'],
-    ['e2-20261023-056','Language domains','Name each domain and explain what it captures.'],
-    ['e2-20261023-057','Late-talker prognosis','Retrieve the favorable signs from the child language lecture.'],
-    ['e2-20261023-061','Glasgow Coma Scale','Name the response categories used in the scale.']
+    ['e2-w10-pfd-domains-list','Pediatric feeding disorder · 4 domains'],
+    ['e2-focus-swallow-sequence','Swallowing · 4 phases'],
+    ['e2-focus-case-framework','Week 12 case worksheet · 8 parts'],
+    ['e2-20261023-056','Language · 5 domains'],
+    ['e2-20261023-057','Late talkers · 3 favorable signs'],
+    ['e2-20261023-061','Glasgow Coma Scale · 3 responses']
   ];
   const clinical = [
-    ['e2-w12-integration-written','Integrate results','Connect a direct finding, an interpretation and an everyday observation.'],
-    ['e2-w12-differential-written','Weigh competing explanations','Identify competing hypotheses and evidence that would distinguish them.'],
-    ['e2-w12-recommendations-written','Choose next steps','Connect a recommendation to the evidence in a short record.'],
-    ['e2-w12-coding-written','Document a diagnosis and service','Distinguish the two coding decisions using the course examples.'],
-    ['e2-focus-article','Interpret the assigned article','Explain how the authors collected the evidence and what changed.']
+    ['e2-w12-integration-written','Write a clinical impression'],
+    ['e2-w12-differential-written','Weigh competing explanations'],
+    ['e2-w12-recommendations-written','Justify two recommendations'],
+    ['e2-w12-coding-written','Document a diagnosis and a service'],
+    ['e2-focus-article','Interpret the assigned article']
   ];
-  const sectionNames = {areas:'Focus areas',listings:'Priority listings',clinical:'Clinical writing',objective:'Multiple choice',emphasis:'Instructor emphasis',readings:'Focus readings'};
-  function writingItem(id, concept, chapter, kind, stem, rubric, explain, loc) {
-    return {id,rootId:id,version:'final-focus-v1',concept,chapter,module:chapter,type:'list',responseKind:kind,
-      stem,rubric,explain,points:rubric.length,rubricScoring:'weighted-v1',src:[{s:'COMD 4756',loc}],evidence:[concept]};
-  }
-  const items = [
-    writingItem('e2-focus-swallow-sequence','e2-w10-dysphagia-phases','e2-dysphagia','listing',
-      'Trace one bite from the mouth to the stomach. Name the four phases in order and give the main event in each.',
-      ['Oral preparatory: food is manipulated and formed into a bolus.','Oral transit: the tongue moves the bolus posteriorly.',
-       'Pharyngeal: the bolus passes through the pharynx as the airway is protected.','Esophageal: the bolus travels through the esophagus toward the stomach.'],
-      'Follow the bolus. Preparing it and propelling it out of the mouth are separate phases.','Week 10 Dysphagia, slide 3 and October 26 lecture'),
-    writingItem('e2-focus-case-framework','e2-w12-integration','e2-clinical-reasoning','listing',
-      'Reconstruct the eight tasks on the Week 12 case worksheets from memory, starting with the patient’s profile and ending with the plan.',
-      ['Identify communication strengths.','Identify areas of difficulty.','Trace patterns across independent sources.',
-       'Consider differential diagnoses.','Write a clinical impression.','State and justify the working diagnosis.',
-       'Identify the supported ICD-10-CM code.','Give recommendations tied to findings.'],
-      'The worksheets build toward a concise clinical impression, a defensible diagnosis and next steps.','Week 12 activities A and B, prompts 1–8; November 20 case debrief'),
-    writingItem('e2-focus-article','e2-w10-dysphagia-history','e2-dysphagia','clinical',
-      'A classmate wants to summarize the supraglottoplasty paper for journal club. In three sentences, identify the source of the swallowing observations, give one reported change and name a question that evidence alone leaves open.',
-      ['Identifies the caregivers as the people reporting swallowing or feeding concerns before and after surgery.',
-       'Describes a supported reported improvement, such as less choking or less difficulty breathing during feeds.',
-       'Gives a limit of the evidence, such as whether aspiration changed on an instrumental assessment.'],
-      'Parents described changes during everyday feeding. Their reports support a perceived improvement. Demonstrating a change in airway invasion would require separate evidence.',
-      'Assigned supraglottoplasty article, caregiver questionnaire and abstract; November 2 and 9 discussions')
+  const sectionNames = {areas:'Focus areas',listings:'Priority listings',clinical:'Clinical writing',objective:'Multiple choice',emphasis:'Repeated points',mocks:'Mocks',readings:'Focus readings'};
+  const additions = [
+    ['e2-focus-swallow-sequence','e2-w10-dysphagia-phases','e2-dysphagia','Week 10 Dysphagia, slide 3 and October 26 lecture'],
+    ['e2-focus-case-framework','e2-w12-integration','e2-clinical-reasoning','Week 12 activities A and B, questions 1–8 and November 20 case discussion'],
+    ['e2-focus-article','e2-w10-dysphagia-history','e2-dysphagia','Assigned supraglottoplasty article, questionnaire and results. November 2 and 9 discussions.']
   ];
-  const article=items.find(q=>q.id==='e2-focus-article');
+  const items=additions.map(([id,concept,chapter,loc])=>({id,rootId:id,concept,chapter,module:chapter,type:'list',
+    src:[{s:'COMD 4756',loc}],evidence:[id==='e2-focus-article'?'e2-focus-article-source':concept]}));
   const evidence=[{id:'e2-focus-article-source',title:'Caregiver-reported swallowing outcomes after supraglottoplasty',
     text:'The assigned paper compared caregiver ratings of feeding and swallowing before and after surgery in children with laryngomalacia. Caregivers reported improvements in symptoms including choking and difficulty breathing while feeding. The questionnaire describes caregiver perceptions.',summary:true}];
-  article.evidence=evidence.map(source=>source.id);
   const groupDefinitions = [
     ['feeding','Pediatric feeding disorder',['e2-pfd-definition','e2-pfd-skillspsych']],
     ['swallowing','Swallowing and assessment',['e2-w10-dysphagia-phases','e2-w10-dysphagia-history']],
@@ -58,33 +41,102 @@
   const objectiveIds=groups.flatMap(g=>g.ids);
   const listingIds=listings.map(r=>r[0]), caseIds=clinical.map(r=>r[0]);
   const allowed=new Set([...objectiveIds,...listingIds,...caseIds]);
-  const bank=T.items.concat(items).filter(q=>allowed.has(q.id));
-  const F={revision:'final-focus-v1',format:{revision:'final-focus-v1'},items,evidence,bank,groups,listingIds,caseIds,objectiveIds,objectivePoolIds:objectiveIds,sectionNames};
-  const action=(mode,label,id='')=>'<button class="btn primary" data-topic="focus-start" data-focus-mode="'+mode+'" data-focus-id="'+id+'">'+label+'</button>';
-  const link=(key,title)=>'<a class="btn" href="#/topic/'+key+'">'+title+'</a>';
-  const nav='<nav class="focus-jumps" aria-label="Exam focus sections">'+Object.entries(sectionNames).map(([k,v])=>link('focus/'+k,v)).join('')+link('test','Mocks')+'</nav>';
-  const back='<p class="focus-back">'+link('focus','← Exam focus')+'</p>';
-  function writingPage(mode, rows, summary) {
-    const listing=mode==='listings', records=listing?summary.writing.listings:summary.writing.clinical;
-    return D.writingSummary(records,listing?'listings':'written prompts')+
-      '<p>Choose a prompt and write from memory. After you submit, compare your response with the checklist and mark the parts you included.</p>'+
-      '<div class="row">'+action(mode,listing?'Practice all listings':'Practice all writing')+(listing?'':link('case-study/1','Guided eight-part case'))+'</div>'+
-      '<div class="focus-grid">'+rows.map(([id,title,desc],i)=>'<article class="card"><h3>'+title+'</h3><p>'+desc+'</p>'+
-      D.writing(records[i])+action(mode,listing?'Practice this listing':'Practice this prompt',id)+'</article>').join('')+'</div>';
-  }
-  F.page=function(key,runs,values) {
-    const s=window.DXFocusProgress.summarize(runs,values,bank,F);
-    if(key==='listings')return back+writingPage(key,listings,s);
-    if(key==='clinical')return back+writingPage(key,clinical,s);
-    if(key==='areas')return back+'<div class="focus-grid">'+groups.map(g=>'<article class="card"><h2>'+g.title+'</h2>'+D.group(s.byGroup[g.id])+action('priority','Practice this area',g.id)+'</article>').join('')+'</div>';
-    if(key==='objective')return back+D.objective(s)+'<article class="card"><h2>Mixed MC practice</h2><p>Work through ten questions drawn from the five focus areas. New sets favor questions you have seen less often. Each checked answer includes an explanation.</p>'+action('objective','Start 10-question set')+'</article>';
-    if(key==='emphasis')return back+'<div class="focus-grid"><article class="card"><h2>Pediatric feeding disorder</h2><p>On October 26 the instructor repeated the four dysfunction domains. Your annotated Week 10 slide identifies a listing question. Practice the definition and domains together.</p>'+action('listings','Practice the PFD listing',listingIds[0])+'</article>'+
-      '<article class="card"><h2>Assigned article</h2><p>On November 2 the instructor explicitly flagged the supraglottoplasty article for the exam. Be ready to explain who reported the swallowing outcomes and what the study can establish.</p>'+action('clinical','Practice the article','e2-focus-article')+'</article>'+
-      '<article class="card"><h2>Week 12 case work</h2><p>On November 20 the instructor recommended completing the other worksheet independently and described a similar task with less guidance. Practice moving from evidence to an impression, diagnosis and recommendations.</p>'+link('case-study/1','Work through the eight parts')+'</article></div>';
-    return window.DXGuideDesign.legend(T.guide)+D.dashboard(s,bank)+D.active(s.activeRuns)+
-      '<details class="focus-format"><summary>Final format and course evidence</summary><p>The instructor pointed to the Week 12 case activity as final preparation. The three practice forms each contain 15 MC questions and one independent case. The official item counts and point values are unconfirmed.</p></details>'+
-      nav+'<section class="focus-section"><h2>Priority listings</h2><p>Start with pediatric feeding disorder, the listing flagged on your slide, or choose another topic for written recall.</p><div class="row">'+action('listings','Practice the PFD listing',listingIds[0])+link('focus/listings','Browse all six listings')+'</div></section>'+D.history(s.history);
+  const writingFeedback={
+    'e2-w10-pfd-domains-list':'Check the link between intake for age and associated dysfunction. Each domain needs its own example.',
+    'e2-focus-swallow-sequence':'Locate the point at which forming the bolus ends and transporting it begins.',
+    'e2-focus-case-framework':'The impression explains the communication pattern. The next entry names and justifies the diagnosis.',
+    'e2-20261023-056':'For each domain, check that your example measures the construct you named.',
+    'e2-20261023-057':'Separate the number of spoken words from how accurately the child produces those words.',
+    'e2-20261023-061':'Score what the person does with their eyes, verbal responses and movement. Each channel supplies different information.',
+    'e2-w12-integration-written':'The picture sequence shows a strength. Her difficulty putting the event into words appears in two settings.',
+    'e2-w12-differential-written':'A useful probe can change the relative support for two explanations. Name the observation you would compare.',
+    'e2-w12-recommendations-written':'The directions and the reach point to different needs. Each recommendation should address its own observation.',
+    'e2-w12-coding-written':'Check the diagnosis entry against the documented condition and the service entry against what happened today.',
+    'e2-focus-article':'The data come from paired caregiver ratings. Missing questionnaires limit what can be concluded about the other families.'
   };
+  const bank=T.items.concat(items).filter(q=>allowed.has(q.id)).map(q=>{
+    const written=content.writing[q.id], objective=content.objective[q.id];
+    if(written)return {...q,...written,explain:writingFeedback[q.id],version:edition,points:written.rubric.length,
+      rubricScoring:'weighted-v1',responseKind:listingIds.includes(q.id)?'listing':'clinical'};
+    return objective?{...q,...objective,version:edition}:q;
+  });
+  const byId=new Map(bank.map(q=>[q.id,q]));
+  const F={revision:edition,format:{revision:edition},items:items.map(q=>byId.get(q.id)),evidence,bank,groups,listingIds,caseIds,objectiveIds,objectivePoolIds:objectiveIds,sectionNames};
+  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const action=(mode,label,id='')=>`<button class="btn primary" data-topic="focus-start" data-focus-mode="${mode}" data-focus-id="${id}">${esc(label)}</button>`;
+  const link=(key,title)=>`<a class="btn" href="#/topic/${key}">${esc(title)}</a>`;
+  const number=i=>String(i+1).padStart(2,'0');
+  const source=q=>q.src.map(entry=>esc(entry.loc)).join(' · ');
+  const anchor={areas:'priorities',listings:'listings',clinical:'clinical',objective:'objective',mocks:'mocks',emphasis:'emphasis'};
+  const nav='<nav class="focus-jumps" aria-label="Exam focus sections">'+Object.entries(anchor).map(([key,target])=>
+    `<a class="btn" href="#/topic/focus/${key}" data-topic="focus-jump" data-focus-target="focus-${target}">${sectionNames[key]}</a>`).join('')+link('focus/readings','Focus readings')+'</nav>';
+  const back='<p class="focus-back">'+link('focus','← Exam focus')+'</p>';
+  const section=(key,kicker,title,body)=>`<section id="focus-${anchor[key]}" class="focus-section" tabindex="-1"><p class="eyebrow">${kicker}</p><h2>${title}</h2>${body}</section>`;
+
+  const notes={
+    feeding:['e2-pfd','Ask what the child can take by mouth for their age, then identify the domain that explains the concern.',
+      [['Nutritional','What is the child actually consuming?','Intake and growth history.'],['Feeding skill','What can the child manage at the table?','Posture, utensil use and texture management.'],['Psychosocial','What happens between the child and caregiver?','Observe a meal and ask how each person responds.'],['Medical','What health factors affect feeding?','History and clinical findings that warrant medical input.']],
+      'One mealtime can supply evidence about several domains. Which observation supports each one?','Week 10 PFD, slides 9–15.'],
+    swallowing:['e2-dysphagia','Locate the difficulty within the swallow before selecting the information needed to investigate it.',
+      [['Oral preparation','Was a cohesive bolus formed?','Observe manipulation and chewing.'],['Oral transit','Did the formed bolus move posteriorly?','Examine propulsion after preparation.'],['Pharyngeal','How were transport and airway protection coordinated?','Use appropriate swallowing evidence.'],['Esophageal','Did the bolus travel toward the stomach?','Consider need for medical investigation.']],
+      'What did the caregiver observe, and what would require direct assessment?','Week 10 Dysphagia, slide 3. Assigned Chapter 16.'],
+    fluency:['e2-fluency','Choose a speech sample that represents the concern. Match the measurement to the question you want to answer.',
+      [['Frequency','How often did events occur?','Use the course denominator for the requested index.'],['Duration','How long did the events last?','Measure time and identify the events being averaged.'],['Variability','Does the clinic sample reflect daily speech?','Compare tasks, settings and the speaker’s account.']],
+      'Could two samples have the same event count but different indexes? Check the size of each sample.','Week 10 Fluency and assigned fluency chapter.'],
+    reasoning:['e2-clinical-reasoning','Work from an observed performance to the pattern it supports. Explain a discrepancy before assigning it diagnostic weight.',
+      [['Result','What happened?','Report an observed behavior or score.'],['Interpretation','What does that finding mean?','Explain what it suggests about a particular skill.'],['Clinical impression','How do the findings fit together?','Connect sources, strengths, needs and functional impact.'],['Differential','Which explanations still fit?','Choose evidence that would distinguish them.']],
+      'Can a reader trace your impression back to something the client did or someone observed?','Week 12, slides 7–17 and case activities A and B.'],
+    planning:['e2-clinical-reasoning','Use a documented need to justify a next step. Keep the diagnosed condition and the service performed in separate entries.',
+      [['Recommendation','What should happen next?','Name the finding and explain how the step addresses it.'],['Diagnosis code','Which condition is supported?','Match the documented diagnosis to ICD-10-CM.'],['Service code','What was done at this visit?','Match the performed service to CPT.']],
+      'If you removed the finding, could you still justify exactly the same recommendation?','Week 12, slides 18–21 and 29–35.']
+  };
+  function areas(s){
+    return section('areas','Course concepts','Five areas to work through',groups.map((g,i)=>{
+      const [chapter,takeaway,rows,checkpoint,loc]=notes[g.id];
+      return `<article class="card focus-priority"><p class="focus-number">${number(i)}</p><h3>${g.title}</h3>${D.group(s.byGroup[g.id])}<p>${takeaway}</p><details class="focus-study"><summary>Study the distinctions</summary><div class="tablewrap" tabindex="0" role="region" aria-label="${g.title} comparison"><table class="topic-table"><thead><tr><th>Distinction</th><th>Question to ask</th><th>Evidence to use</th></tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((cell,n)=>n===0?'<td><mark class="study-term">'+esc(cell)+'</mark></td>':n===1?'<td><mark class="study-definition">'+esc(cell)+'</mark></td>':'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')}</tbody></table></div><aside class="focus-rule"><strong class="checkpoint-key">Understanding checkpoint</strong><p>${checkpoint}</p></aside><p class="small">${loc}</p></details><div class="row">${action('priority','Drill '+g.ids.length+' questions',g.id)}${link('learn/'+chapter,'Full chapter')}</div></article>`;
+    }).join(''));
+  }
+  function lists(s){
+    const cards=listings.map(([id,title],i)=>{
+      const q=byId.get(id);
+      return `<article class="card"><p class="focus-number">${number(i)}</p><h3>${title}</h3>${D.writing(s.writing.listings[i])}<p>${esc(q.preview)}</p><details class="focus-study"><summary>Study the list</summary><ol>${q.rubric.map(v=>'<li>'+esc(v)+'</li>').join('')}</ol><p class="small">${source(q)}</p></details><div class="row">${action('listings','Write this list',id)}${link('learn/'+q.chapter,'Study chapter')}</div></article>`;
+    }).join('');
+    return section('listings','Recall it without choices','Priority listings',D.writingSummary(s.writing.listings,'listings')+
+      '<p>Write each set from memory or open its study card first. The PFD listing is flagged on your Week 10 slide.</p><div class="row">'+action('listings','Practice all six listings')+link('focus-paper/listings','Printable listing practice')+'</div><div class="focus-grid">'+cards+'</div>');
+  }
+  function cases(s){
+    const steps=[['Finding','What did the client do, or what did the source report?'],['Interpretation','What does that evidence suggest?'],['Alternative','What else could account for the finding?'],['Decision','What can you justify, and what still needs checking?']];
+    const cards=clinical.map(([id,title],i)=>`<article class="card"><span class="focus-number">${number(i)}</span><div><h3>${title}</h3>${D.writing(s.writing.clinical[i])}<p>${esc(byId.get(id).preview)}</p></div>${action('clinical','Write your response',id)}</article>`).join('');
+    return section('clinical','Explain the assessment decision','Clinical writing',D.writingSummary(s.writing.clinical,'written prompts')+
+      '<div class="card focus-method"><h3>A useful way to organize your answer</h3><ol class="focus-method-steps">'+steps.map(([h,t])=>`<li><strong>${h}</strong><span>${t}</span></li>`).join('')+'</ol><p class="small">Answer the parts the prompt asks for. After submitting, compare your first response with the checklist and a worked answer.</p><div class="row">'+action('clinical','Practice all five prompts')+link('case-study/1','Guided eight-part case')+link('focus-paper/clinical','Printable clinical practice')+'</div></div><div class="focus-case-list">'+cards+'</div>');
+  }
+  function objective(s){
+    return section('objective','Recognize the precise distinction','Multiple choice',D.objective(s)+'<article class="card"><p><strong>10 questions per set.</strong> Practice two from each focus area. New sets favor the questions you have seen least across the 80-question pool.</p><div class="row">'+action('objective','Start 10-question set')+link('focus-paper/objective','Printable questions')+'</div></article>');
+  }
+  function repeated(){
+    return section('emphasis','From lectures and class activities','Repeated points','<div class="focus-grid"><article class="card"><h3>Pediatric feeding disorder</h3><p>The October 26 lecture revisits <mark class="study-emphasis">the four dysfunction domains</mark>. On October 30 she asked the class to supply a missing domain. Practice stating the definition and giving a distinct example for each domain.</p>'+action('listings','Practice the PFD listing',listingIds[0])+'</article><article class="card"><h3>Assigned article</h3><p>On November 2 the instructor flagged <mark class="study-emphasis">the supraglottoplasty article</mark>. Identify who described the outcomes and what those observations can support.</p>'+action('clinical','Practice the article','e2-focus-article')+'</article><article class="card"><h3>Independent case reasoning</h3><p>On November 20 the instructor pointed to the second worksheet as preparation for doing similar work with less guidance. Practice tracing each conclusion to a finding.</p>'+link('case-study/1','Work through the eight parts')+'</article><article class="card"><h3>Fluency outside the clinic</h3><p>The Week 10 lecture asks what you would do if a client speaks fluently during the visit. Practice choosing a sample that addresses the reported setting and explaining the limits of a single observation.</p>'+action('priority','Practice fluency','fluency')+'</article><article class="card"><h3>Result, interpretation, impression and diagnosis</h3><p>Week 12 slide 9 flags this distinction for exams. Start with what you observed and explain what extra evidence each level of conclusion requires.</p>'+action('clinical','Practice the report distinction','e2-w12-integration-written')+'</article></div>');
+  }
+  const format='<details class="focus-format"><summary>Final format and course evidence</summary><section class="focus-blueprint card"><h2>What to rehearse</h2><div class="focus-split"><div><strong>Multiple choice</strong><span>15 items on each practice form</span></div><div><strong>Independent case</strong><span>One eight-part response on each form</span></div><div><strong>Written recall</strong><span>Separate listing and clinical drills</span></div></div><p>The Week 12 case activities and November 20 discussion support independent case practice. The official item counts, weights and time limit remain unconfirmed.</p></section></details>';
+  F.page=function(key,runs,values){
+    const s=window.DXFocusProgress.summarize(runs,values,bank,F);
+    const sections={areas:()=>areas(s),listings:()=>lists(s),clinical:()=>cases(s),objective:()=>objective(s),
+      emphasis:repeated,mocks:()=>section('mocks','Independent practice','Full-format rehearsals',C.finalExam.menu(runs))};
+    if(Object.hasOwn(sections,key))return back+sections[key]();
+    return window.DXGuideDesign.legend(T.guide)+D.dashboard(s,bank)+D.active(s.activeRuns)+format+nav+
+      Object.values(sections).map(render=>render()).join('')+D.history(s.history);
+  };
+  F.paper=function(mode){
+    const ids=mode==='listings'?listingIds:mode==='clinical'?caseIds:mode==='objective'?groups.flatMap(g=>[g.ids[2],g.ids[12]]):null;
+    if(!ids)return back+'<p>Choose a printable set in Exam focus.</p>';
+    const title={listings:'Priority listing practice',clinical:'Clinical written-response practice',objective:'Multiple-choice practice'}[mode];
+    return `<section class="card">${link('focus/'+mode,'Back to '+sectionNames[mode])}<h2>${title}</h2><p>${ids.length} questions · Name __________________ Date __________</p><button class="btn" data-topic="print">Print / Save PDF</button></section>`+ids.map((id,i)=>{
+      const q=byId.get(id);
+      const space=q.type==='mc'?'<ol type="A">'+q.options.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>':
+        Array(mode==='clinical'?8:q.rubric.length).fill('<p class="focus-write-line">__________________________________________________</p>').join('');
+      return `<article class="card paper-question"><h3>${i+1}. ${esc(q.stem)}</h3>${space}</article>`;
+    }).join('');
+  };
+
   F.select=function(runs) {
     const exposure=new Map();
     for(const r of Object.values(runs))for(const o of r.items)if(!o.rep && allowed.has(o.id))

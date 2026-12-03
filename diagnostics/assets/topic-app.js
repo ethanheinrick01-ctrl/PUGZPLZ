@@ -7,6 +7,7 @@
   const focusCourse=C?.focusPractice;
   const focusBank=()=>focusCourse?.bank || T.items.filter(window.DXExamScope.eligible);
   const byId=Object.fromEntries(T.items.concat(focusCourse?.items||[]).map(i=>[i.id,i]));
+  const focusById=focusCourse?Object.fromEntries(focusCourse.bank.map(q=>[q.id,q])):byId;
   const mockById=Object.fromEntries((T.mockItems||T.items).map(i=>[i.id,i]));
   const sources=Object.fromEntries(T.evidence.concat(focusCourse?.evidence||[]).map(e=>[e.id,e]));
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -103,8 +104,8 @@
   function startFocus(mode,selectedId){
     const F=focusCourse||window.DXExamFocus,group=mode==='priority'?[...F.groups,F.culture].find(g=>g?.id===selectedId):null, ids=group?group.ids:mode==='objective'?F.objectiveIds:mode==='clinical'?F.caseIds:F.listingIds;
     if(!['priority','objective','clinical','listings'].includes(mode)||(mode==='priority'&&!group)||(selectedId&&!group&&!ids.includes(selectedId)))return;
-    const chosen=group?['mc','tf'].flatMap(type=>E.shuffle(group.ids.filter(key=>byId[key].type===type))):selectedId?[selectedId]:mode==='objective'&&focusCourse?focusCourse.select(topic().runs):mode==='objective'&&window.DXOriginalObjective?window.DXOriginalObjective.select(topic().runs):ids;
-    const qs=chosen.map(key=>{const q=window.DXExamScope.prepare(byId[key]);return {...q,points:q.type==='list'?q.rubric.length:focusCourse?1:(q.type==='mc'?3:2),...(q.type==='list'?{rubricScoring:'weighted-v1'}:{})};});
+    const chosen=group?['mc','tf'].flatMap(type=>E.shuffle(group.ids.filter(key=>focusById[key].type===type))):selectedId?[selectedId]:mode==='objective'&&focusCourse?focusCourse.select(topic().runs):mode==='objective'&&window.DXOriginalObjective?window.DXOriginalObjective.select(topic().runs):ids;
+    const qs=chosen.map(key=>{const q=window.DXExamScope.prepare(focusById[key]);return {...q,points:q.type==='list'?q.rubric.length:focusCourse?1:(q.type==='mc'?3:2),...(q.type==='list'?{rubricScoring:'weighted-v1'}:{})};});
     const run=E.makeRun('focus',qs,Date.now(),id());
     if(group){if(focusCourse)run.strictReturnSpacing=true;run.focusGroupId=group.id;run.adaptiveReviewVersion='focus-v1';run.initialCount=qs.length;}
     run.focusMode=mode;run.focusRevision=F.revision;run.examFormat=Store.clone(F.format);run.chapter=null;run.deadlineAt=null;
@@ -116,7 +117,7 @@
   function startFocusReview(kind,groupId){
     const summary=focusSummary(),plan=window.DXFocusProgress.planReview(summary,{kind,groupId,limit:20},focusBank());
     if(!plan.ids.length){root?.insertAdjacentHTML('beforeend','<p class="focus-empty-message" role="status">Nothing is due in this selection. Your saved progress is up to date; try a fresh rehearsal or another focus area.</p>');return;}
-    const qs=plan.ids.map(key=>{const q=window.DXExamScope.prepare(byId[key]);return {...q,points:focusCourse?1:q.type==='mc'?3:2};});
+    const qs=plan.ids.map(key=>{const q=window.DXExamScope.prepare(focusById[key]);return {...q,points:focusCourse?1:q.type==='mc'?3:2};});
     const run=E.makeRun('focus',qs,Date.now(),id());
     run.focusMode='review';run.focusGroupId=groupId||null;run.adaptiveReviewVersion='focus-v1';run.initialCount=qs.length;
     if(focusCourse)run.strictReturnSpacing=true;
@@ -163,7 +164,7 @@
     if(view==='learn'){document.querySelectorAll('[data-guide-jump]').forEach(b=>b.addEventListener('click',()=>{const target=document.getElementById(b.dataset.guideJump);target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}));const v=document.getElementById('cas-film'),stages=(chapter.id==='cas'?window.DX_CAS_MEDIA:window.DX_COURSE_MEDIA[chapter.id]).stages;v?.addEventListener('timeupdate',()=>{if(!v.isConnected)return;let k=0;stages.forEach((s,n)=>{if(v.currentTime>=s.start)k=n;});document.querySelectorAll('[data-topic="stage"]').forEach(b=>b.classList.toggle('active',Number(b.dataset.stage)===k));});}
     const c=current();if(c&&c.r.deadlineAt){const update=()=>{const left=Math.max(0,Math.ceil((c.r.deadlineAt-Date.now())/1000));const el=document.getElementById('topic-timer');if(el)el.textContent=stamp(left)+' remaining';if(!left){clearInterval(tick);end(c.r.id);}};update();if(topic().runs[c.r.id]?.status==='active')tick=setInterval(update,1000);}
   }
-  function render(a,parts){evidenceCache=null;api=a;root=a.app;clearInterval(tick);const view=parts[0]||'home';chapter=view==='activity'?chapterById.reasoning:chapterById[parts[1]]||(view==='learn'?(second?window.DX_CHAPTERS[0]:chapterById.cas):null);if(['run','results'].includes(view))chapter=chapterById[topic().runs[parts[1]]?.chapter]||null;const navView=['run','results'].includes(view)?topic().runs[parts[1]]?.type==='focus'?'focus':topic().runs[parts[1]]?.type==='test'?'test':'practice':view==='focus-paper'?'focus':['learn','activity'].includes(view)?'guide':view;document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.r==='topic/'+navView));const content=view==='case-study'&&finalExam?finalExam.study(parts[1],api.state):view==='paper'&&finalExam?finalExam.paper(parts[1]):view==='focus'?(C?C.focus():window.DXFocusView.page(topic().runs,ev())):view==='focus-paper'?(C?C.mocks():window.DXFocusView.paper(parts[1])):view==='activity'?window.DXOct5.page(Store.topic(api.state,'chapter-reasoning').note):view==='home'?home():view==='guide'?guide():view==='learn'?learn():view==='review'?review():view==='sources'?sourcePage():view==='backup'?backupPage():view==='paper'?(C?C.mocks():paper()):['practice','cases','test'].includes(view)?launchMenu(view):view==='run'?runView(parts[1]):view==='results'?topic().runs[parts[1]]?results(topic().runs[parts[1]]):'<p>Activity unavailable.</p>':progress();root.innerHTML=`<div class="topic-shell ${view==='focus'?'study-focus':''}">${header(view)}${content}</div>`;bind(view);if(view==='practice')pickStatus();}
+  function render(a,parts){evidenceCache=null;api=a;root=a.app;clearInterval(tick);const view=parts[0]||'home';chapter=view==='activity'?chapterById.reasoning:chapterById[parts[1]]||(view==='learn'?(second?window.DX_CHAPTERS[0]:chapterById.cas):null);if(['run','results'].includes(view))chapter=chapterById[topic().runs[parts[1]]?.chapter]||null;const navView=['run','results'].includes(view)?topic().runs[parts[1]]?.type==='focus'?'focus':topic().runs[parts[1]]?.type==='test'?'test':'practice':view==='focus-paper'?'focus':['learn','activity'].includes(view)?'guide':view;document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.r==='topic/'+navView));const content=view==='case-study'&&finalExam?finalExam.study(parts[1],api.state):view==='paper'&&finalExam?finalExam.paper(parts[1]):view==='focus'?(C?C.focus():window.DXFocusView.page(topic().runs,ev())):view==='focus-paper'?(focusCourse?focusCourse.paper(parts[1]):C?C.mocks():window.DXFocusView.paper(parts[1])):view==='activity'?window.DXOct5.page(Store.topic(api.state,'chapter-reasoning').note):view==='home'?home():view==='guide'?guide():view==='learn'?learn():view==='review'?review():view==='sources'?sourcePage():view==='backup'?backupPage():view==='paper'?(C?C.mocks():paper()):['practice','cases','test'].includes(view)?launchMenu(view):view==='run'?runView(parts[1]):view==='results'?topic().runs[parts[1]]?results(topic().runs[parts[1]]):'<p>Activity unavailable.</p>':progress();root.innerHTML=`<div class="topic-shell ${view==='focus'?'study-focus':''}">${header(view)}${content}</div>`;bind(view);if(view==='practice')pickStatus();}
   document.addEventListener('input',e=>{const el=e.target;if(!root?.contains(el))return;const kind=el.dataset.topicInput;
     if(finalExam&&el.dataset.finalStudy){
       const part=Number(el.dataset.finalStudy);
@@ -200,7 +201,16 @@
     if(act==='focus-start'){startFocus(b.dataset.focusMode,b.dataset.focusId);return;}
     if(act==='focus-review'){startFocusReview(b.dataset.reviewKind,b.dataset.focusId);return;}
     if(act==='focus-writing-open'){const r=topic().runs[b.dataset.run],index=r?.items.findIndex(o=>o.key===b.dataset.key);if(!r||index<0)return;if(r.status==='active'){change(t=>{t.runs[r.id].index=index;});go('run/'+r.id);}else{reviewOpen.add(r.id+'/'+b.dataset.key);go('results/'+r.id);}return;}
-    if(act==='focus-jump'){e.preventDefault();const target=document.getElementById(b.dataset.focusTarget);target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});return;}
+    if(act==='focus-jump'){
+      if(focusCourse && (e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;
+      e.preventDefault();
+      const target=document.getElementById(b.dataset.focusTarget);
+      if(focusCourse && target){
+        const top=document.querySelector('.top');
+        if(top)target.style.scrollMarginTop=(top.getBoundingClientRect().height+12)+'px';
+      }
+      target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});return;
+    }
     if(act==='start'){
       let options;
       if(b.dataset.mode==='review'&&document.getElementById('pick-mc')){
