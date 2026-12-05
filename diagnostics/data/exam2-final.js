@@ -4,6 +4,7 @@
   const steps = ['Communication strengths', 'Areas of difficulty', 'Patterns across sources', 'Differential diagnoses', 'Clinical impression', 'Working diagnosis and justification', 'ICD-10-CM code', 'Recommendations'];
   const prompt = 'Complete the eight Week 12 tasks independently. Identify strengths and difficulties, integrate findings across sources, and weigh a competing explanation. Write your clinical impression as one report paragraph. State and justify your working diagnosis, select its code from the reference, and recommend next steps supported by the record.';
   const version = 'final-review-20261204-v5';
+  const formVersion = 'final-review-20261204-v6';
   const cases = {
     A: {
       patient: "Mara, age 8 years 4 months · Grade 3",
@@ -155,20 +156,20 @@
         ["Reduced language demands in the questions", "The examiner used the same questions."],
         ["A change in the number of listeners", "The audience did not change."],
       ]),
-    mc("e2-final-a-mc-9-r4", "e2-w11-resonance-profile", "Week 11 Resonance, slides 7–10; November 11 discussion of structural and learned errors",
-      "A placement cue eliminates nasal turbulence on /s/. Vowels still sound hypernasal. Which interpretation best fits the change?", 0, [
-        ["A learned consonant pattern may coexist with a separate resonance problem.", "The cue changed one consonant behavior while the abnormal vowel resonance persisted. Assess the remaining finding separately."],
-        ["A learned consonant pattern accounts for both findings.", "The vowel finding persisted when the consonant production changed."],
-        ["The response to the cue confirms adequate closure across speech sounds.", "Success on one sound cannot establish closure across the whole sample."],
-        ["The persistent vowel finding establishes a structural cause for the original /s/.", "A structural conclusion about the consonant does not follow from the vowel finding or the cue response."],
-      ], "final-dna-20261201-v4"),
-    mc("e2-final-a-mc-12-r3", "e2-w12-integration", "Week 12, slides 4–12",
-      "A child names the characters and describes each action in a story. Listeners can identify what happened but cannot explain why the final action occurred. Which feature is LEAST evident in the retell?", 2, [
-        ["Identification of the characters", "The child explicitly named the characters."],
-        ["Description of the individual actions", "The child described the actions well enough for listeners to identify them."],
-        ["A causal link between events", "Listeners could identify the actions but could not recover the reason for the final action."],
-        ["Communication of what happened in the story", "The listeners correctly identified what occurred. Their difficulty concerned the relationship between events."],
-      ], "final-dna-20261201-v4"),
+    mc("e2-final-a-menu-consult", "e2-pfd-mednutrition", "Week 10 PFD, slides 9 and 12–15. December 4 review, PFD domains.",
+      "A dietitian identifies three foods that could fill a nutrient gap. A feeding evaluation documents the textures a child can manage. Which entry would best show that the team used both assessments in planning the menu?", 3, [
+        ["Which proposed food the family finds easiest to serve on weekdays", "Family feasibility matters, but ease of preparation does not establish nutrient and texture fit."],
+        ["Which familiar textures the child chewed efficiently during the evaluation", "This summarizes feeding skill without addressing the nutrient gap."],
+        ["How much of each nutrient the usual serving size would provide", "The nutrient estimate uses the dietary assessment alone."],
+        ["Which of the proposed foods can be prepared at a manageable texture", "This connects the nutrient goal to the child’s demonstrated feeding skills."],
+      ], formVersion),
+    mc("e2-final-a-report-observation", "e2-w12-integration", "Week 12, slides 4, 6, 15 and 20. December 4 clinical impression discussion.",
+      "A report says, “She needed a break to get the picture task right.” The student answered all six items correctly before asking for a break and all six correctly after returning. Which revision best fits these observations?", 3, [
+        ["She became more accurate when the examiner gave her the requested break.", "Accuracy was already six out of six before the break."],
+        ["She no longer needed breaks once she demonstrated that she understood the pictures.", "Her accuracy gives no basis for deciding whether she needed a break."],
+        ["Her accuracy would have declined if the examiner had continued without a break.", "The session did not include a comparable interval in which the requested break was deferred."],
+        ["She was accurate on both portions of the task, with a break between them.", "The item results and the break are documented. The session did not test whether taking a break caused her performance."],
+      ], formVersion),
     mc("e2-final-a-dec4-assisted-orientation", "e2-w10-dysphagia-pediatric", sources.infant,
       "A caregiver turns an infant’s head before placing the nipple. On the next observation, which finding would show whether the infant helps locate it?", 3, [
         ["Time from the first suck to the swallow", "This interval describes milk transfer after the infant has located the nipple."],
@@ -176,13 +177,13 @@
         ["Length of the sucking burst after placement", "Sucking begins after the nipple is in place and answers a different question."],
         ["Direction of the head turn before guidance", "Turning independently toward a feeding cue documents rooting. A turn supplied by the caregiver cannot answer this question."],
       ]),
-    mc("e2-final-a-mc-14-r4", "e2-w12-coding", "Week 12, slides 29–34",
-      "A child receives a combined speech and language evaluation on Monday and individual communication therapy on Friday. The diagnosis is the same. Which coding decision is NOT justified?", 0, [
-        ["Carry Monday’s evaluation procedure code over to Friday’s treatment.", "The service changed. The evaluation procedure does not describe the treatment delivered."],
-        ["Retain the supported diagnosis code for both visits.", "The same underlying disorder is documented at both encounters."],
-        ["Report the combined evaluation as Monday’s service.", "Monday’s code should identify the evaluation that actually took place."],
-        ["Use the individual treatment procedure code for Friday.", "Friday’s service is individual treatment, as documented."],
-      ], "final-dna-20261201-v4"),
+    mc("e2-final-a-added-motor-evidence", "e2-w12-differential", "Week 9 Chapter 14, slides 8–11. Week 12 activity B, differential section, and Week 12 slide 32.",
+      "An adult has acquired aphasia. A trainee is also considering dysarthria. Which new finding is LEAST well explained by aphasia alone?", 1, [
+        ["Difficulty understanding spoken questions with complex grammar", "Difficulty interpreting grammar concerns language comprehension."],
+        ["Imprecise consonants accompanied by reduced articulatory strength", "Impaired movement and imprecise production give a reason to assess motor execution in addition to language."],
+        ["Incorrect word choices in both spoken and written descriptions", "A lexical error across speech and writing is compatible with the established language disorder."],
+        ["Long pauses while searching for the names of familiar objects", "Word retrieval difficulty can account for these pauses without a motor-execution explanation."],
+      ], formVersion),
     mc("e2-final-a-dec4-two-fluency-patterns", "e2-w10-fluency-profile", sources.fluency,
       "One recording contains prolonged initial sounds with visible struggle. Another contains bursts of compressed syllables and an irregular rate. How should the examiner use these observations?", 0, [
         ["Examine both patterns because the disorders can coexist.", "The first pattern supports investigating stuttering and the second supports investigating cluttering. Their coexistence is possible."],
@@ -190,20 +191,20 @@
         ["Classify both patterns by the faster recording.", "Local rate matters, but it cannot account for the prolonged sounds and struggle by itself."],
         ["Combine the events and classify by the total percentage.", "A total loses the distinction between the types of disruptions observed."],
       ]),
-    mc("e2-final-a-mc-2-r3", "e2-association", "Week 9, Chapter 5, slides 2–15",
-      "Two siblings have the same syndrome. The older child has hearing loss. The younger child sometimes misses spoken directions. Which inference is NOT supported?", 3, [
-        ["The older child’s hearing history belongs in the family interview.", "It is relevant family information when investigating communication concerns."],
-        ["The missed directions warrant questions about the younger child’s listening.", "The observation identifies a difficulty that needs individual follow-up."],
-        ["Current hearing findings would help interpret the younger child’s responses.", "They would provide evidence about this child’s auditory access."],
-        ["The younger child’s difficulty has the same cause as the older child’s.", "A shared syndrome and a sibling’s hearing result cannot establish the younger child’s hearing status or the cause of missed directions."],
-      ], "final-dna-20261201-v4"),
-    mc("e2-final-a-mc-6-r3", "e2-w10-dysphagia-phases", "Week 10 Dysphagia, slide 3; October 28 lecture",
-      "A video begins as chewing ends. It shows the tongue propel the bolus, the bolus enter the pharynx, and then the bolus enter the esophagus. Which interval is NOT measurable from this recording?", 1, [
-        ["Time from posterior tongue propulsion to pharyngeal entry", "The start of propulsion and entry into the pharynx are both visible."],
-        ["Time spent forming the bolus", "Preparation began before the recording started."],
-        ["Time from pharyngeal entry to esophageal entry", "Both points marking this interval appear on the recording."],
-        ["Time between the end of chewing and the start of propulsion", "The recording begins at the first event and includes the second."],
-      ], "final-dna-20261201-v4"),
+    mc("e2-final-a-starter-or-filler", "e2-w10-fluency-impact", "Week 10 Fluency, slides 3, 6 and 9–10. November 2 lecture and December 4 fluency review.",
+      "A student begins some answers with “well.” Which observation gives the strongest support for recording it as a learned starter associated with stuttering?", 2, [
+        ["The student uses “well” more often before answers to open-ended questions than before brief yes-or-no answers.", "The task difference gives useful sampling information but leaves the purpose of the word unresolved."],
+        ["Two listeners agree that “well” occurs before a brief pause in several of the student’s answers.", "Agreement documents the sequence. A pause after the word does not by itself identify a stuttering-related starter."],
+        ["The student knows the intended word and says “well” helps them get it started when they expect a block.", "The speaker identifies the function of the word as getting past anticipated difficulty initiating the intended word."],
+        ["The student says “well” helps hold a conversational turn while deciding what the answer will be.", "This describes planning the message without identifying anticipation of a speech block."],
+      ], formVersion),
+    mc("e2-final-a-oral-timing-landmarks", "e2-w10-dysphagia-phases", "Week 10 Dysphagia, slide 3. October 28 lecture, oral preparation versus oral transit.",
+      "Two examiners time the same cracker trial. Both stop when the bolus leaves the mouth. One starts at the first bite and the other when the tongue begins moving the prepared bolus backward. Which statement about the two measurements is NOT supported?", 0, [
+        ["Both examiners measured oral transit time alone.", "The first examiner included chewing and bolus formation. Only the second started at the onset of posterior propulsion."],
+        ["Both intervals include posterior movement of the prepared bolus.", "That movement occurs before the common endpoint and after each examiner has started timing."],
+        ["Only the first interval includes time spent chewing the cracker.", "The second examiner starts after the bolus has been prepared."],
+        ["Neither interval includes transport of the bolus through the esophagus.", "Both examiners stop at oral exit, before esophageal transit."],
+      ], formVersion),
     mc("e2-final-a-dec4-speech-length-probe", "e2-w12-differential", sources.speech,
       "A four-year-old is hard to understand. An examiner wants to know whether sound transitions break down as words become longer. Which sample would best answer that question?", 0, [
         ["Repeated short and longer words with overlapping sound sequences", "This provides comparable material at different lengths and allows observation of transitions, stress and consistency."],
@@ -246,13 +247,13 @@
         ["Counts of pauses during one observed bottle", "Pauses describe feeding effort on that occasion. Growth requires a longitudinal measure."],
         ["Caregiver ratings of satisfaction after feeds", "These describe the family’s experience and do not establish a weight trajectory."],
       ], version, ["e2-w10-dysphagia-history", "e2-focus-article-source"]),
-    mc("e2-final-a-mc-5-r4", "e2-w12-integration", "Assigned supraglottoplasty article, abstract and caregiver questionnaire; November 2 and 9 discussions",
-      "One family reports unchanged choking after supraglottoplasty. Which statement about that observation fits the assigned study?", 3, [
-        ["An unchanged rating contradicts the improvement reported for the group.", "A group result can include individual families who report no change."],
-        ["The unchanged rating establishes that breathing during feeds also stayed the same.", "Choking and breathing concerns were rated separately."],
-        ["The group finding justifies recording improvement for this child.", "The child’s own rating is the evidence for the individual record."],
-        ["An individual rating can stay the same as the group’s ratings improve.", "The paper found improvement in caregiver-reported swallowing across the group. It did not establish improvement in every child."],
-      ], "final-dna-20261201-v4", ["e2-focus-article-source", "e2-w12-integration"]),
+    mc("e2-final-a-airway-outside-meals", "e2-w10-dysphagia-history", "Kanotra et al. (2018), pp. 122–123, indications for supraglottoplasty. December 4 review, 16:21–18:34.",
+      "An infant with laryngomalacia feeds comfortably and is gaining weight. Which overnight finding gives the strongest reason from the assigned article to discuss surgical evaluation despite the reassuring feeding history?", 2, [
+        ["Louder stridor when supine with a stable breathing pattern", "A change in noise alone gives less evidence of respiratory compromise than apnea with desaturation."],
+        ["A change in the pitch of stridor when the infant turns over", "A change in sound with position does not document the physiologic compromise in the stronger finding."],
+        ["Repeated pauses in breathing with documented oxygen desaturation", "Apneic events and desaturations are signs of respiratory compromise relevant to candidacy even when feeding and growth are reassuring."],
+        ["Brief inspiratory noise at sleep onset with steady oxygen levels", "The sound describes stridor. This observation documents no associated loss of oxygen or sustained breathing difficulty."],
+      ], formVersion, ["e2-w10-dysphagia-history", "e2-focus-article-source"]),
     tf("e2-final-a-dec4-mealtime-avoidance", "e2-pfd-referral", sources.pfd,
       "A learned reluctance to eat can persist after the original source of mealtime discomfort improves.", true,
       "The PFD lecture describes how painful or difficult feeding can produce learned aversion that persists."),
@@ -324,13 +325,13 @@
   ];
 
   const formB = [
-    mc("e2-final-b-mc-5-r4", "e2-w12-integration", "Assigned supraglottoplasty article, abstract and caregiver questionnaire; November 2 and 9 discussions",
-      "Which follow-up measure would test whether the greater satisfaction with intake reported in the assigned article corresponded to a change in calories consumed?", 0, [
-        ["Compare measured energy intake before and after surgery.", "A paired measure of energy consumed can address the calorie question directly."],
-        ["Compare caregivers’ satisfaction ratings across the two visits.", "That repeats the perception measure without quantifying energy."],
-        ["Compare the time spent feeding at the two visits.", "Duration can change even when energy intake stays the same."],
-        ["Compare the number of feedings per day at the two visits.", "Frequency alone does not give the energy consumed per feeding."],
-      ], "final-dna-20261201-v4", ["e2-focus-article-source", "e2-w12-integration"]),
+    mc("e2-final-b-cohort-and-candidacy", "e2-w10-dysphagia-history", "Kanotra et al. (2018), pp. 123–124, surgical indications and exclusions from the questionnaire analysis. December 4 review, 16:21–18:34.",
+      "An infant with laryngomalacia also has vocal fold paralysis, a condition excluded from the article’s outcome analysis. Which use of the paper is LEAST justified?", 0, [
+        ["Use the exclusion as a rule against referring this infant for surgical evaluation.", "An exclusion from the questionnaire analysis is not a contraindication to evaluation. Individual airway and feeding findings still matter."],
+        ["Ask how much respiratory compromise this infant experiences at rest.", "The article identifies respiratory compromise as relevant to candidacy."],
+        ["Acknowledge the limited subgroup evidence when discussing expected feeding outcomes.", "The study did not estimate outcomes for the excluded children."],
+        ["Review whether feeding difficulties have affected this infant’s growth.", "Feeding and growth consequences are part of the clinical decision described in the article."],
+      ], formVersion, ["e2-w10-dysphagia-history", "e2-focus-article-source"]),
     mc("e2-final-b-dec4-follow-up-goal", "e2-w12-recommendations", sources.case,
       "A client is practicing asking for prescription information. Which outcome is LEAST informative about whether the client can obtain that information at a pharmacy?", 1, [
         ["How accurately the client reports the answer after asking a pharmacist", "This checks whether the client obtained the requested information in an exchange."],
@@ -345,13 +346,13 @@
         ["Taking turns quickly may make this task more demanding.", "A rapid exchange can increase the pressure on a speaking turn."],
         ["The group’s speaking habits established the cause of the disorder.", "A mismatch in a situation may help explain variability. It does not establish the origin of the disorder."],
       ]),
-    mc("e2-final-b-mc-9-r3", "e2-w11-resonance-assessment", "Week 11 Resonance, oral mechanism and perceptual assessment",
-      "A listener rates a connected speech sample as excessively nasal. The examiner has only a photograph of the repaired palate taken at rest. All of the following would be reasonable entries EXCEPT which one?", 2, [
-        ["Perceptual findings warrant a closer look at speech function.", "A speech finding supports further functional assessment."],
-        ["The photograph documents appearance at the time it was taken.", "Static appearance is what the photo provides."],
-        ["The demonstrated closure gap explains the speech finding.", "Neither the static photo nor the listening judgment demonstrates a closure gap during speech."],
-        ["Closure during speech remains a question for follow-up.", "The available evidence does not show closure in motion."],
-      ], "final-focus-20261201-v3"),
+    mc("e2-final-b-independent-bite-measure", "e2-pfd-skillspsych", "Week 10 PFD, slides 9 and 14–15. December 4 review, feeding-skill dysfunction.",
+      "A child is learning to self-feed. The caregiver feeds the child any bites the child does not bring to the mouth independently. Total intake is unchanged at follow-up. Which addition to the meal record would best reveal progress toward the feeding-skill goal?", 1, [
+        ["The proportion of the meal prepared from the child’s usual foods", "Familiarity may affect intake, but it does not record independent self-feeding."],
+        ["The proportion of offered bites the child brings to the mouth independently", "This measures the target action while distinguishing assistance from independence."],
+        ["The proportion of lunch spent seated at the same table", "Time at the table describes participation but does not measure who delivered the bites."],
+        ["The proportion of the served meal consumed by the end of lunch", "Total consumption combines bites delivered by the child and the caregiver."],
+      ], formVersion),
     mc("e2-final-b-dec4-acute-vs-follow-up", "e2-tbi", sources.adultClinical,
       "An adult who sustained a brain injury can now hold a conversation but loses the sequence when giving directions. Which change in the assessment plan addresses this new referral?", 2, [
         ["Use the earliest verbal-response category as the current outcome.", "A past acute response cannot substitute for assessment of present functioning."],
@@ -366,20 +367,20 @@
         ["A percentile for weight at the most recent visit", "Weight is relevant but does not show what happens during the bottle."],
         ["A second description of the anatomy seen at rest", "An anatomical description does not establish how feeding proceeds."],
       ], version, ["e2-w10-dysphagia-history", "e2-focus-article-source"]),
-    mc("e2-final-b-mc-6-r4", "e2-w10-dysphagia-phases", "Week 10 Dysphagia, slide 21; Shipley & McAfee, chapter 16, aspiration and videofluoroscopic assessment",
-      "Fluoroscopy shows a bolus clear the mouth and pass through the pharynx. Material left in the pharynx then moves below the vocal folds as the airway reopens. Which event is shown?", 2, [
-        ["Aspiration before the swallow", "This would require airway entry before the pharyngeal swallow began."],
-        ["Penetration without aspiration", "The material went below the vocal folds, beyond the boundary for penetration alone."],
-        ["Aspiration after the swallow", "Material from pharyngeal residue passes below the vocal folds after the swallow."],
-        ["Pharyngeal residue without airway invasion", "Residue was present, but some of it subsequently entered the airway."],
-      ], "final-dna-20261201-v4"),
-    mc("e2-final-b-mc-10-r3", "e2-rhd", "Week 9, Chapter 14, slides 13–15",
-      "Following a right-hemisphere stroke, a patient describes every person and object in a cartoon yet misses why the final picture is funny. Which contrast should the report document?", 1, [
-        ["Weak confrontation naming with intact comprehension of the joke", "The patient names the elements and misses the joke."],
-        ["Accurate retrieval of details with difficulty integrating their implied meaning", "The description preserves individual elements but misses their relationship."],
-        ["Preserved global interpretation with reduced attention to detail", "The observed profile goes in the opposite direction."],
-        ["Impaired speech intelligibility with accurate interpretation of the sequence", "The sample describes a meaning-level error rather than speech clarity."],
-      ], "final-focus-20261201-v3"),
+    mc("e2-final-b-clearance-and-protection", "e2-w10-dysphagia-phases", "Week 10 Dysphagia, slides 3 and 19–21. October 28 lecture, safe and efficient swallowing.",
+      "On trial 1, the airway stays clear, but a second swallow is needed to clear pharyngeal residue. On trial 2, the pharynx clears on the first swallow, but some material passes below the vocal folds. Which summary identifies the concern shown on each trial?", 2, [
+        ["Both trials document incomplete pharyngeal clearance.", "The pharynx clears on the second trial. Its documented problem is the route some material took."],
+        ["Both trials document a failure of airway protection.", "Residue is present on the first trial, but the airway stays clear on that trial."],
+        ["Trial 1 concerns clearance. Trial 2 concerns airway protection.", "Residue that requires another swallow is evidence about clearance. Material below the vocal folds documents airway invasion."],
+        ["Trial 1 concerns airway protection. Trial 2 concerns clearance.", "This reverses the observations. The first trial documents residue and the second documents material below the folds."],
+      ], formVersion),
+    mc("e2-final-b-emotion-prosody-control", "e2-rhd", "Week 9 Chapter 14, slides 13–15 and 26. Assessment of right hemisphere damage and nonverbal aspects of communication.",
+      "After a right hemisphere stroke, a patient usually understands what a visitor says but misses irritation in the visitor’s voice. Which pair of stimuli would best test whether the patient recognizes emotion from tone of voice?", 3, [
+        ["The same written request shown once as a statement and once with an exclamation point", "Punctuation provides a visual cue without presenting the vocal signal."],
+        ["Two silent videos of a speaker using different facial expressions", "Facial expressions test visual cues. This referral concerns a cue carried by the voice."],
+        ["Two sentences with different emotional words spoken in the same flat tone", "The words carry the distinction, so performance would not isolate emotional tone of voice."],
+        ["The same neutral sentence spoken warmly and then impatiently", "Holding the words constant lets the examiner ask whether the listener distinguishes the emotional prosody."],
+      ], formVersion),
     mc("e2-final-b-dec4-interruption-shape", "e2-w10-fluency-profile", sources.fluency,
       "Two speakers pause for the same length of time. One describes silently struggling to start the intended sound. The other describes stopping to revise the wording. Which feature distinguishes the first event?", 0, [
         ["An attempted sound onset that would not release", "A block can involve an attempted initiation with little or no audible output. Pause duration alone cannot distinguish it from revision."],
@@ -394,13 +395,13 @@
         ["The quietest tones heard at each test frequency", "Thresholds help assess auditory access rather than planning of speech movements."],
         ["Disrupted transitions and altered stress on repeated word productions", "Repeated speech tasks can reveal motor-planning features. Current hearing information is still needed to interpret a possible auditory contribution."],
       ]),
-    mc("e2-final-b-mc-13-r3", "e2-w12-integration", "Week 12, slides 4–12 and 38",
-      "A clinician and teacher both rate the same classroom recording. Which additional sample would best establish whether the observed word-finding pattern occurs in another setting?", 0, [
-        ["A home conversation about an unfamiliar event", "This adds independent communication evidence from another setting."],
-        ["A second conversation during the same classroom activity", "It samples another exchange but leaves the setting unchanged."],
-        ["A new classroom recording rated by the caregiver", "The observer changes, but the interaction still took place in the classroom."],
-        ["A second transcription of the original classroom conversation", "A new transcription adds no new interaction or setting."],
-      ], "final-dna-20261201-v4"),
+    mc("e2-final-b-initiation-counting-rule", "e2-w12-integration", "Week 12, slides 6–10 and 24–26. December 4 review, reconciling evidence across sources.",
+      "A teacher counts a greeting only when a child starts it. A caregiver counts both greetings the child starts and replies to other people. Their weekly counts differ. What should the clinician do FIRST before interpreting the difference between settings?", 3, [
+        ["Average the two totals to estimate a typical week across settings.", "An average would conceal the difference in what each person counted."],
+        ["Extend each observation for a second week using the original definitions.", "More observations under different rules would preserve the mismatch."],
+        ["Convert both totals to greetings per hour using the existing definitions.", "An hourly rate addresses observation time. The two counts would still include different behaviors."],
+        ["Use the same definition to record starts and replies separately in both settings.", "The two totals currently count different behaviors. A common definition makes a comparison of initiation possible."],
+      ], formVersion),
     mc("e2-final-b-dec4-nutrient-quantity", "e2-pfd-mednutrition", sources.pfd,
       "A child finishes full servings of a very narrow menu. The team wants to check nutritional adequacy. Which next record is most informative?", 2, [
         ["Number of requests to leave the table", "This describes behavior around meals rather than nutrient intake."],
@@ -408,13 +409,13 @@
         ["Foods, amounts and nutrient sources across typical days", "Completing servings does not establish that the range of foods supplies needed nutrients."],
         ["Number of bites chewed on each side of the mouth", "This provides feeding-skill information rather than the nutritional composition of intake."],
       ]),
-    mc("e2-final-b-mc-14-r3", "e2-w12-coding", "Week 12, slides 29–34; November 20 activity A",
-      "A report pairs F80.2 with the note “expression was evaluated; comprehension was never assessed.” Which revision best addresses the mismatch?", 2, [
-        ["Keep the mixed code because the expressive score was low.", "An expressive finding supplies no receptive result."],
-        ["Use an evaluation service code as the child’s working diagnosis.", "A procedure code records a service."],
-        ["Clarify the receptive findings before retaining the mixed diagnosis code.", "The mixed code asserts difficulty in both domains. The note supports investigation of the missing domain."],
-        ["Keep both entries and describe the receptive impairment as mild.", "A severity label cannot supply missing evidence."],
-      ], "final-focus-20261201-v3"),
+    mc("e2-final-b-count-visits-and-diagnoses", "e2-w12-coding", "Week 12, slides 29–33. December 4 review, diagnosis versus service around 5:30.",
+      "A clinic reviews four visits. Two were fluency evaluations (92521). One evaluation confirmed stuttering and the other found typical disfluency. The client with confirmed stuttering then had two treatment visits documenting that diagnosis. How many visits were fluency evaluations, and how many documented stuttering, respectively?", 1, [
+        ["1 evaluation and 3 visits documenting stuttering", "The evaluation finding typical disfluency still counts as an evaluation."],
+        ["2 evaluations and 3 visits documenting stuttering", "Both evaluations count as that service. The positive evaluation and the two subsequent treatment visits document the diagnosis."],
+        ["2 evaluations and 1 visit documenting stuttering", "One client had the diagnosis, but the question counts visits. It appeared at three visits."],
+        ["3 evaluations and 2 visits documenting stuttering", "The two treatment visits are not evaluations, and the positive evaluation also documents the diagnosis."],
+      ], formVersion),
     mc("e2-final-b-dec4-speaker-listener-reports", "e2-w10-fluency-impact", sources.models,
       "A listener describes a classroom answer as smooth. The student says they discarded the word they meant to use. Which entry best preserves both observations in an iceberg-model account?", 0, [
         ["Listener heard fluent speech; student reported changing the intended word.", "An outwardly fluent response can include a privately reported avoidance strategy. Recording each source preserves both observations."],
@@ -501,13 +502,13 @@
   ];
 
   const formC = [
-    mc("e2-final-c-mc-2-r2", "e2-dementia", "Week 9, Chapter 14, slides 21–24",
-      "An older adult has word-finding difficulties. Which observation is LEAST informative about whether the difficulty developed gradually or abruptly?", 2, [
-        ["A spouse first noticed a sudden change during a specific meal", "This anchors a possible abrupt onset."],
-        ["Family messages document increasing breakdowns across two years", "Dated examples provide evidence about progression."],
-        ["The length of the longest pause on today’s naming task", "A current pause does not establish a timeline."],
-        ["Prior records describe communication before a known medical event", "The earlier baseline allows comparison across the event."],
-      ], "final-20261201-v2"),
+    mc("e2-final-c-reading-display-check", "e2-rhd", "Week 9 Chapter 14, slides 13–15. Visual-perceptual abilities and reading after right hemisphere damage.",
+      "After a right hemisphere stroke, an adult misses words near the left edge of a printed schedule. Which comparison would best show whether the omissions track page position rather than particular words?", 0, [
+        ["Present the same words at opposite positions on a second copy.", "If omissions shift to different words occupying the same side, position warrants further visual-perceptual assessment."],
+        ["Keep the words fixed and ask the patient to read the schedule aloud.", "Changing the response adds speech demands and leaves position confounded with word identity."],
+        ["Present the same layout again and give additional response time.", "More time may change accuracy but leaves each word tied to its original position."],
+        ["Keep the words fixed and ask a second examiner to score the omissions.", "Another scorer can check agreement without testing the effect of position."],
+      ], formVersion),
     mc("e2-final-c-dec4-model-task-change", "e2-w10-fluency-impact", sources.models,
       "An examiner simplifies the language of a storytelling task and also gives the child more time. Fluency improves. What limits the interpretation?", 3, [
         ["The learner took part in both storytelling tasks.", "A within-speaker comparison is useful for studying variability."],
@@ -515,20 +516,20 @@
         ["The improvement was observed during spoken language.", "Spoken tasks are appropriate for examining fluency under differing demands."],
         ["Both formulation demands and time pressure changed.", "The trial is compatible with a change in demands, but it cannot isolate which change produced the difference."],
       ]),
-    mc("e2-final-c-mc-3-r3", "e2-hearing", "Week 9, Chapter 5, hearing and craniofacial associations; Week 8, slide 2",
-      "A typical audiogram predates a child’s recurrent ear infections. The teacher now reports inconsistent responses to spoken instructions. Which conclusion is LEAST supported?", 1, [
-        ["The audiogram provides a baseline for comparison.", "It documents an individual finding at a known earlier time."],
-        ["The earlier thresholds establish the child’s present hearing status.", "The thresholds were measured before the intervening ear history."],
-        ["Current hearing evidence would help interpret the teacher’s report.", "Access to the signal matters when assessing a response to speech."],
-        ["The ear history warrants follow-up during assessment planning.", "It raises a question without establishing the cause of the classroom behavior."],
-      ], "final-dna-20261201-v4"),
-    mc("e2-final-c-mc-12-r4", "e2-w12-differential", "Week 12, slides 24–28 and 35–38",
-      "A child scored poorly when required to explain the meaning of spoken sentences. Without having to speak, the child accurately matches new sentences of equal complexity to pictures. Which conclusion is LEAST defensible?", 2, [
-        ["The response format may explain part of the discrepancy.", "The two tasks differ in how the child shows understanding."],
-        ["Comprehension deserves assessment with more than one response format.", "The contrasting evidence warrants a clearer estimate of understanding."],
-        ["The first task established a comprehension deficit independent of expression.", "The first response required spoken formulation. Performance changed when that demand was removed."],
-        ["Spoken formulation remains relevant to the working differential.", "Producing the explanation was a demand unique to the difficult task."],
-      ], "final-dna-20261201-v4"),
+    mc("e2-final-c-listener-knows-target", "e2-w12-differential", "Week 12 activity B, referral, speech observations and differential section. December 4 review, poor intelligibility around 27 minutes.",
+      "A trainee estimates a preschooler’s intelligibility from recorded picture names while looking at the target pictures. Which check would best test whether knowing the targets inflated the estimate?", 1, [
+        ["Have the trainee score the same recordings again with the pictures still visible.", "A second rating may assess consistency, but the target words remain available both times."],
+        ["Assign unfamiliar listeners to transcribe the same recordings with or without the pictures.", "Varying access to the pictures while keeping productions fixed tests whether knowledge of the intended words helped listeners recover them."],
+        ["Have the caregiver rate how clearly the child usually speaks at home.", "The caregiver’s familiarity and the home setting introduce other differences without isolating target knowledge."],
+        ["Have the child name a harder set of pictures for a second recording.", "New targets change the productions as well as the conditions surrounding the estimate."],
+      ], formVersion),
+    mc("e2-final-c-missing-is-not-zero", "e2-w12-integration", "Week 12, slides 4, 8–10, 20 and 26. December 4 review, interpreting the evidence provided.",
+      "A session ended before any receptive-language items were presented. A summary graph shows zero correct for that domain, and a draft impression calls it the child’s weakest area. Which revision is justified?", 0, [
+        ["Mark receptive language as unassessed and remove its ranking.", "No responses were obtained in that domain. An unassessed ability has no performance value to rank against other areas."],
+        ["Replace the zero with the score from the closest expressive-language task.", "An expressive result cannot substitute for missing receptive-language evidence."],
+        ["Keep the relative ranking and omit the numerical value from the graph.", "Removing the number leaves the same unsupported comparison in the interpretation."],
+        ["Keep the zero and describe it as a floor score from an incomplete test.", "A measured floor requires performance data. No receptive items were administered."],
+      ], formVersion),
     mc("e2-final-c-dec4-condition-history", "e2-association", sources.history,
       "A medical referral lists a condition associated with communication difficulties. Which action uses that information appropriately before the first evaluation?", 0, [
         ["Plan relevant probes and verify the individual’s actual functioning.", "Possible associations guide the assessment questions. The client’s findings establish the communication profile."],
@@ -571,13 +572,13 @@
         ["The total number of questions on the parental rating form", "The form length describes a measurement tool and cannot establish individual severity."],
         ["The order in which parents completed the two ratings", "The order describes the study design and does not supply findings for this infant."],
       ], version, ["e2-w10-dysphagia-history", "e2-focus-article-source"]),
-    mc("e2-final-c-mc-7-r4", "e2-w10-fluency-profile", "Week 10 Fluency, slides 3, 7 and 11; November 2 lecture",
-      "Two speakers have the same average speaking rate. One becomes hard to understand during brief, irregular bursts. Which comparison would best test whether the bursts account for that difference?", 0, [
-        ["Compare rate and intelligibility within and between bursts.", "This preserves local changes in rate and allows the examiner to test whether clarity changes at the same points."],
-        ["Compare total syllables per minute across the full recordings.", "This repeats the overall measure that concealed the local difference."],
-        ["Compare the two speakers’ average duration of silent blocks.", "Block duration addresses a different fluency feature and does not measure the rate of syllables within a burst."],
-        ["Compare the proportion of words repeated across the recordings.", "Repetition frequency does not show whether accelerated segments coincide with reduced clarity."],
-      ], "final-dna-20261201-v4"),
+    mc("e2-final-c-movement-association", "e2-w10-fluency-profile", "Week 10 Fluency, slides 3 and 7–10. December 4 fluency differential and lived impact discussion.",
+      "A clinician suspects that a speaker’s eye blinks are a secondary behavior associated with speech blocks. Which observation gives the LEAST support for that interpretation?", 2, [
+        ["Blinks cluster at block onset in readings and in spontaneous conversation.", "A repeated timing relationship across speaking tasks supports examining the association."],
+        ["Blinks repeatedly end just as the speaker releases a block.", "A consistent link in timing supports the possibility of an associated movement."],
+        ["Blinks occur at a similar rate during blocked and fluent intervals of equal length.", "The comparison provides little evidence of a specific association between these blinks and the blocks. It does not rule on the fluency diagnosis."],
+        ["Blinks become more frequent during blocked intervals than during equally long fluent intervals.", "A higher rate during blocked intervals adds evidence for the suspected association."],
+      ], formVersion),
     mc("e2-final-c-dec4-feeding-generalization", "e2-pfd-skillspsych", sources.pfd,
       "A child manages a texture when the clinician changes how it is presented. The family reports difficulty with the usual presentation. Which statement belongs in the feeding-skill summary?", 1, [
         ["Use the successful trial to classify both presentations as mastered.", "The trial shows performance under one adapted condition."],
@@ -585,13 +586,13 @@
         ["Replace the observed trial with the family’s estimate.", "Both direct observation and the everyday report contribute information."],
         ["Use the failed presentation to determine the nutrient deficit.", "Texture management does not establish actual nutrient intake."],
       ]),
-    mc("e2-final-c-mc-5-r4", "e2-w12-integration", "Assigned supraglottoplasty article, abstract and caregiver questionnaire; November 2 and 9 discussions",
-      "After supraglottoplasty a caregiver reports easier breathing at meals, but a swallow study still shows airway invasion. Which interpretation best reconciles the findings?", 2, [
-        ["The improved breathing report establishes that airway invasion has resolved.", "Caregiver observation does not override a current instrumental finding."],
-        ["The airway finding establishes that breathing at meals could not have improved.", "An instrumental result does not invalidate a change in an everyday symptom."],
-        ["The family noticed a symptom change while airway invasion remains documented.", "Everyday breathing concerns and instrumental airway findings describe different outcomes and can coexist."],
-        ["The two findings indicate opposite changes in the same measured outcome.", "The caregiver report and the swallow study measured different aspects of feeding."],
-      ], "final-dna-20261201-v4", ["e2-focus-article-source", "e2-w12-integration"]),
+    mc("e2-final-c-family-impact-item", "e2-w10-dysphagia-history", "Kanotra et al. (2018), pp. 123–124, Fig. 1 and index domains. December 4 assigned-article review.",
+      "After supraglottoplasty, a caregiver describes lower feeding-related expenses. Which follow-up question addresses another outcome the assigned swallowing index groups with that social impact?", 1, [
+        ["How satisfied are you now with the amount your child takes at a feed?", "Satisfaction with the amount consumed belongs to the caregiver’s psychological appraisal in the index."],
+        ["Do feeding routines still limit the activities your family can take part in?", "The article groups interference with daily activities and financial burden in the social part of the index."],
+        ["Have you noticed a change in your child’s breathing during feeds?", "Breathing during feeding is a symptom item, separate from social consequences."],
+        ["How anxious do you feel now about your child’s swallowing at meals?", "The index groups caregiver anxiety with psychological impact."],
+      ], formVersion, ["e2-w10-dysphagia-history", "e2-focus-article-source"]),
     mc("e2-final-c-dec4-model-versus-measure", "e2-w10-fluency-impact", sources.models,
       "A student wants to learn whether the effort of hiding anticipated stuttering affects participation. Which comparison best addresses that question?", 2, [
         ["Syllables per minute with versus without pauses", "This comparison describes rate and the effect of pauses."],
@@ -599,13 +600,13 @@
         ["Opportunities the student wanted to take versus those they took", "Comparing desired with actual participation and asking why identifies an impact that an audible event count may miss."],
         ["Beginning versus ending sounds of words read aloud", "The position of sounds in a reading task does not establish the student’s experience of participation."],
       ]),
-    mc("e2-final-c-mc-14", "e2-w12-coding", "Week 12, slides 29–34",
-      "Two children received the same speech sound and language evaluation. Their working diagnoses differ. Which coding pattern is consistent with that information?", 1, [
-        ["Different CPT codes because the diagnoses differ", "The diagnosis alone does not determine the service performed."],
-        ["The same CPT code and different diagnosis codes", "The service can be the same while each child’s condition differs."],
-        ["The same diagnosis code because the service matches", "An evaluation procedure does not determine the disorder."],
-        ["A single CPT code used to identify both conditions", "CPT identifies services rather than the clients’ diagnoses."],
-      ], "final-20261201-v1"),
+    mc("e2-final-c-uncertain-subtype", "e2-w12-coding", "Week 12 activity B, part 7. Week 12 slides 16–20 and 29–32. December 4 code-reference discussion.",
+      "Two files mention F80.9, the reference code for an unspecified developmental disorder of speech and language. In file 1, assessment supports a disorder but leaves its subtype open. File 2 contains only a referral and a canceled evaluation. Which use of the code is supported by the available documentation?", 3, [
+        ["File 2, because the absence of test data makes the disorder unspecified.", "A referral and missing data do not themselves establish a disorder."],
+        ["Both files, because the same code can cover any unresolved communication concern.", "Uncertainty about a subtype differs from having no evidence that a disorder is present."],
+        ["Neither file, because a specific subtype must be established before a broader code can be used.", "File 1 already supports a developmental communication disorder. Its specific subtype remains unresolved."],
+        ["File 1, because the disorder is supported even though its subtype remains open.", "The broader code can describe an established developmental communication disorder when the findings do not yet support a narrower classification."],
+      ], formVersion),
     tf("e2-final-c-dec4-infant-assessment-state", "e2-w10-dysphagia-pediatric", sources.infant,
       "A drowsy infant fails to turn toward a feeding cue on one trial. The examiner should document the infant’s state when interpreting that rooting response.", true,
       "The pediatric assessment considers alertness and physiologic status when interpreting observed behavior."),
@@ -677,5 +678,5 @@
     {id: 'e2-final-b', title: 'Final Mock B', items: formB},
     {id: 'e2-final-c', title: 'Final Mock C', items: formC}
   ];
-  window.DXFinalExam = {version, steps, study, forms};
+  window.DXFinalExam = {version: formVersion, steps, study, forms};
 })();
