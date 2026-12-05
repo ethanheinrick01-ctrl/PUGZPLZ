@@ -45,7 +45,20 @@
       note:'Nov. 18. She practiced diagnosis and service coding. Both worksheets ask for a diagnosis code. Final code-memorization requirements remain open.'},
     article
   ];
-  const sectionNames = {areas:'Focus areas',listings:'Priority listings',clinical:'Clinical writing',objective:'Multiple choice',emphasis:'Repeated points',mocks:'Mocks',readings:'Focus readings'};
+  const review = window.DXExam2Review;
+  const reviewListings = [
+    {id:'e2-review-adult-list', title:'One assessment for each adult population', cue:'Repeated request', note:'Dec. 4, 12:52 and again around 24 minutes. Give one appropriate test for each of four populations.'},
+    {...pfd, cue:'Explicit review target', note:'Dec. 4, about 7:28. Define PFD, recall all four domains and recognize how each can present.'},
+    {...listings[1], cue:'Explicit review target', note:'Dec. 4, about 8 minutes. She asked for the general phases. The written sequence is a practice format.'}
+  ];
+  const reviewClinical = [
+    {id:'e2-review-worksheet', title:'Work the other Week 12 case', cue:'Confirmed final activity', note:'Dec. 4, 4:06–5:53 and again around 25 minutes. Use the other worksheet in Moodle.'},
+    {...impression, cue:'Confirmed case skill', note:'Dec. 4, around 4 and 26 minutes. Interpret converging and conflicting findings before justifying a diagnosis.'},
+    {...clinical[1], title:'Work through a speech-sound differential', cue:'Explicit review example', note:'Dec. 4, around 27 minutes. Consider articulation, a phonological pattern, childhood apraxia of speech and hearing. Choose evidence to distinguish them.'},
+    {id:'e2-review-article-clinical', title:'Explain surgical candidacy and the article finding', cue:'Explicit review target', note:'Dec. 4, 16:21–18:34. Explain which concerns prompted team assessment and what the study measured.'},
+    {...clinical[2], cue:'Week 12 worksheet practice', note:'Both class activities ask you to connect recommendations to findings. Two recommendations is the lab’s practice count.'}
+  ];
+  const sectionNames = {areas:'Additional topic practice',listings:'Priority listings',clinical:'Clinical writing',objective:'Mixed MC + T/F',emphasis:'Review priorities',mocks:'Mock exams',extra:'Extra practice',readings:'Focus readings'};
   const additions = [
     ['e2-focus-swallow-sequence','e2-w10-dysphagia-phases','e2-dysphagia','Week 10 Dysphagia, slide 3 and October 26 lecture'],
     ['e2-focus-case-framework','e2-w12-integration','e2-clinical-reasoning','Week 12 activities A and B, questions 1–8 and November 20 case discussion'],
@@ -62,10 +75,24 @@
     ['reasoning','Clinical impressions and differential diagnosis',['e2-w12-integration','e2-w12-differential']],
     ['planning','Recommendations and coding',['e2-w12-recommendations','e2-w12-coding']]
   ];
-  const groups = groupDefinitions.map(([id,title,concepts])=>({id,title,ids:concepts.flatMap(concept=>
+  const earlierGroups = groupDefinitions.map(([id,title,concepts])=>({id,title,ids:concepts.flatMap(concept=>
     T.items.filter(q=>q.type==='mc' && !q.focusOnly && q.concept===concept).map(q=>q.id))}));
-  const objectiveIds=groups.flatMap(g=>g.ids);
-  const listingIds=listings.map(drill=>drill.id), caseIds=clinical.map(drill=>drill.id);
+  const topicTitles = {
+    case:'Week 12 case and speech-sound differential', adults:'Adult assessment recall',
+    article:'Supraglottoplasty article', pfd:'Pediatric feeding disorder (PFD)', fluency:'Fluency differential and models',
+    specialties:'Speaking valves and resonance', swallow:'Swallow phases and infant rooting'
+  };
+  const reviewGroups = Object.entries(topicTitles).map(([key,title])=>{
+    const ids=review.items.filter(q=>q.reviewTopic===key && q.type!=='list').map(q=>q.id);
+    if(key==='pfd')ids.unshift('e2-w10-pfd-definition-01','e2-w10-pfd-definition-03');
+    return {id:'review-'+key,title,ids,ordered:key==='fluency'};
+  });
+  const groups=[...earlierGroups,...reviewGroups];
+  const objectiveIds=[...new Set(groups.flatMap(g=>g.ids))];
+  const currentObjectiveIds=reviewGroups.flatMap(g=>g.ids);
+  const listingIds=[...listings.map(d=>d.id),'e2-review-adult-list'];
+  const caseIds=[...clinical.map(d=>d.id),'e2-review-worksheet','e2-review-article-clinical'];
+  const catalogIds={listings:reviewListings.map(d=>d.id),clinical:reviewClinical.map(d=>d.id)};
   const allowed=new Set([...objectiveIds,...listingIds,...caseIds]);
   const writingFeedback={
     'e2-w10-pfd-domains-list':'Check the link between intake for age and associated dysfunction. Each domain needs its own example.',
@@ -80,49 +107,141 @@
     'e2-w12-coding-written':'Check the diagnosis entry against the documented condition and the service entry against what happened today.',
     'e2-focus-article':'The data come from paired caregiver ratings. Missing questionnaires limit what can be concluded about the other families.'
   };
-  const bank=T.items.concat(items).filter(q=>allowed.has(q.id)).map(q=>{
+  const bank=T.items.concat(items,review.items).filter(q=>allowed.has(q.id)).map(q=>{
     const written=content.writing[q.id], objective=content.objective[q.id];
     if(written)return {...q,...written,explain:writingFeedback[q.id],version:edition,points:written.rubric.length,
       rubricScoring:'weighted-v1',responseKind:listingIds.includes(q.id)?'listing':'clinical'};
     return objective?{...q,...objective,version:edition}:q;
   });
   const byId=new Map(bank.map(q=>[q.id,q]));
-  const F={revision:edition,format:{revision:edition},items:items.map(q=>byId.get(q.id)),evidence,bank,groups,listingIds,caseIds,objectiveIds,objectivePoolIds:objectiveIds,sectionNames};
-  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const action=(mode,label,id='',primary=true)=>`<button class="btn${primary?' primary':''}" data-topic="focus-start" data-focus-mode="${mode}" data-focus-id="${id}">${esc(label)}</button>`;
-  const link=(key,title)=>`<a class="btn" href="#/topic/${key}">${esc(title)}</a>`;
-  const number=i=>String(i+1).padStart(2,'0');
-  const source=q=>q.src.map(entry=>esc(entry.loc)).join(' · ');
-  const anchor={areas:'priorities',listings:'listings',clinical:'clinical',objective:'objective',mocks:'mocks',emphasis:'emphasis'};
-  const nav='<nav class="focus-jumps" aria-label="Exam focus sections">'+Object.entries(anchor).map(([key,target])=>
-    `<a class="btn" href="#/topic/focus/${key}" data-topic="focus-jump" data-focus-target="focus-${target}">${sectionNames[key]}</a>`).join('')+link('focus/readings','Focus readings')+'</nav>';
+  const F={revision:review.revision,format:{revision:review.revision},items:items.map(q=>byId.get(q.id)).concat(review.items),
+    evidence:evidence.concat(review.evidence),bank,groups,listingIds,caseIds,objectiveIds,objectivePoolIds:objectiveIds,
+    reviewGroups,currentObjectiveIds,catalogIds,sectionNames};
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function action(mode,label,id='',primary=true){
+    return '<button class="btn'+(primary?' primary':'')+'" data-topic="focus-start" data-focus-mode="'+mode+'" data-focus-id="'+esc(id)+'">'+esc(label)+'</button>';
+  }
+  const link=(key,label)=>'<a class="btn" href="#/topic/'+esc(key)+'">'+esc(label)+'</a>';
   const back='<p class="focus-back">'+link('focus','← Exam focus')+'</p>';
-  const section=(key,kicker,title,body)=>`<section id="focus-${anchor[key]}" class="focus-section" tabindex="-1"><p class="eyebrow">${kicker}</p><h2>${title}</h2>${body}</section>`;
-
-  function drillCue(drill,note=drill.note) {
-    return `<p class="small focus-drill-cue"><strong>${esc(drill.cue)}</strong> <span>${esc(note)}</span></p>`;
+  const source=q=>q.src.map(entry=>esc(entry.loc)).join(' · ');
+  const modeFor=id=>listingIds.includes(id)?'listings':caseIds.includes(id)?'clinical':'objective';
+  const writtenDrills=[...reviewListings,...reviewClinical];
+  const writtenIds=writtenDrills.map(d=>d.id);
+  const writtenState=(s,id)=>s.writing.items.find(w=>w.id===id);
+  function savedWriting(w,label){
+    return '<button class="btn primary" data-topic="focus-writing-open" data-run="'+esc(w.runId)+'" data-key="'+esc(w.key)+'">'+esc(label)+'</button>';
   }
-  function studyOrder() {
-    const steps = [
-      {title:'Week 12 case', drill:caseFramework, note:'Nov. 20. Write the impression and defend your diagnosis.',
-        launch:'<a class="btn primary" href="#/topic/case-study/1">Open the guided case</a>',
-        parts:`<details class="focus-study focus-case-parts"><summary>Practice the case in parts</summary>
-          <div class="row">${action('listings','Recall the eight parts',caseFramework.id,false)}
-          ${action('clinical','Write an impression',impression.id,false)}</div></details>`},
-      {title:'Supraglottoplasty article', drill:article, note:'Nov. 2. Explain the premise in your own words.',
-        launch:action('clinical','Start article drill',article.id)},
-      {title:'Pediatric feeding disorder (PFD) listing', drill:pfd, note:'Marked Week 10 slide and in-class recall on Oct. 26 and 30.',
-        launch:action('listings','Write the PFD listing',pfd.id)}
-    ];
-    return `<section class="card focus-study-order" aria-labelledby="focus-order-title">
-      <h2 id="focus-order-title">What to study first</h2>
-      <ol>${steps.map(({title,drill,note,launch,parts})=>`<li>
-        <div class="focus-order-row"><div><h3>${esc(title)}</h3>${drillCue(drill,note)}</div>${launch}</div>
-        ${parts||''}
-      </li>`).join('')}</ol>
-    </section>`;
+  function meter(covered,total,label){
+    return '<div class="focus-meter"><div><span>'+esc(label)+'</span><strong>'+covered+'/'+total+'</strong></div><progress value="'+covered+'" max="'+(total||1)+'" aria-label="'+esc(label)+'"></progress></div>';
   }
-
+  function cue(drill){
+    const label=drill.key==='case'||drill.key==='specialties'?'<mark class="study-emphasis">'+esc(drill.cue)+'</mark>':esc(drill.cue);
+    return '<p class="small focus-drill-cue"><strong>'+label+'</strong> <span>'+esc(drill.note)+'</span></p>';
+  }
+  function section(title,body){
+    return '<section class="focus-section"><h2>'+esc(title)+'</h2>'+body+'</section>';
+  }
+  const steps=[
+    {key:'case',w:['e2-review-worksheet','e2-w12-integration-written','e2-w12-differential-written'],primary:'Work the other worksheet',
+      cue:'Confirmed final activity',note:'Dec. 4, 4:06–5:53 and 25–28 min. She twice pointed back to the Moodle cases and asked how you would reason through conflicting findings and poor intelligibility.',
+      term:'Clinical impression',meaning:'Use medical history to guide the evaluation. Connect the pattern across tests, observations and reports to the client’s communication.',
+      checkpoint:'Which finding helps you distinguish an articulation error, a phonological pattern, motor planning difficulty or limited auditory access?',
+      more:[['case-study/1','Guided eight-part case'],['e2-w12-integration-written','Write an impression'],['e2-w12-differential-written','Practice the speech differential'],['e2-review-code-choice','Distinguish diagnosis and service']]},
+    {key:'adults',w:['e2-review-adult-list'],primary:'Recall one test per population',
+      cue:'Repeated request',note:'Dec. 4, 12:52–13:31 and again around 24 min. She asked for one assessment for each of the four adult populations.',
+      term:'Population-specific recall',meaning:'Match an assessment from the Week 9 slides to aphasia, right hemisphere damage, traumatic brain injury and dementia.',
+      checkpoint:'Can you give one defensible pairing for each and recognize when a tool is a screen?',more:[['learn/e2-neuro','Adult assessment chapter']]},
+    {key:'article',w:['e2-review-article-clinical'],primary:'Practice the article',
+      cue:'Explicit review target',note:'Dec. 4, 16:21–18:34. She asked which children might need surgery and what the supraglottoplasty study showed.',
+      term:'Surgical candidacy',meaning:'The team considers breathing and oxygenation, feeding safety and growth together.',
+      checkpoint:'What could an ENT and SLP investigate? What did the caregivers actually report before and after surgery?',more:[['learn/e2-dysphagia','Swallowing chapter']]},
+    {key:'pfd',w:['e2-w10-pfd-domains-list'],primary:'Write the PFD listing',
+      cue:'Explicit review target',note:'Dec. 4, about 7:28. Define the disorder, recall the four domains and recognize what dysfunction can look like. The Week 10 annotation also flags listing practice.',
+      term:'Pediatric feeding disorder',meaning:'Impaired oral intake that is inappropriate for age and associated with dysfunction in one or more of four domains.',
+      checkpoint:'Can you give a different mealtime or history example for each domain?',more:[['learn/e2-pfd','PFD chapter']]},
+    {key:'fluency',w:[],primary:'Practice fluency',
+      cue:'Explicit review target',note:'Dec. 4, 8:28–10:57. She asked how you would distinguish stuttering from cluttering and revisited the iceberg and demands–capacities models.',
+      term:'Fluency differential',meaning:'Listen to the type of disruption, rate and clarity, then ask what the speaker experiences across situations.',
+      checkpoint:'What could the listener miss under the iceberg model? Which demand changed between two speaking situations?',more:[['learn/e2-fluency','Fluency chapter']]},
+    {key:'specialties',w:[],primary:'Practice specialty T/F',
+      cue:'Confirmed T/F topics',note:'Dec. 4, 2:16–3:50. She identified speaking valves and resonance as true/false material and described the SLP’s role and the team evaluation.',
+      term:'Velopharyngeal assessment',meaning:'The team connects perceptual speech findings with structural and instrumental findings.',
+      checkpoint:'What can the SLP contribute to a speaking-valve evaluation or a resonance evaluation?',more:[['learn/e2-speaking-valves','Speaking valves chapter'],['learn/e2-resonance','Resonance chapter']]},
+    {key:'swallow',w:['e2-focus-swallow-sequence'],primary:'Recall the four phases',
+      cue:'Review targets',note:'Dec. 4, about 8 and 22 min. She asked for the general swallowing phases and used infant rooting as an example. The exact question format was open.',
+      term:'Oral preparation and oral transit',meaning:'First form the bolus, then move it back. The pharyngeal and esophageal phases follow.',
+      checkpoint:'What stimulus brings out rooting, and what feeding function does that response support?',more:[['e2-review-rooting','Check infant rooting'],['learn/e2-dysphagia','Swallowing chapter']]}
+  ];
+  const groupFor=step=>reviewGroups.find(g=>g.id==='review-'+step.key);
+  function studyOrder(){
+    const rows=steps.map(step=>{
+      const g=groupFor(step), first=step.w[0];
+      const primary=first?action(modeFor(first),step.primary,first):action('priority',step.primary,g.id);
+      const more=step.more.map(([id,label])=>byId.has(id)?action(modeFor(id),label,id,false):link(id,label));
+      if(first)more.push(action('priority','Practice the objective questions',g.id,false));
+      return '<li><div class="focus-order-row"><div><h3>'+esc(g.title)+'</h3>'+cue(step)+'</div>'+primary+'</div>'+
+        '<details class="focus-study focus-case-parts"><summary>Study notes and related practice</summary><p><mark class="study-term">'+esc(step.term)+'</mark> · <mark class="study-definition">'+esc(step.meaning)+'</mark></p>'+
+        '<aside class="focus-rule"><strong class="checkpoint-key">Understanding checkpoint</strong><p>'+esc(step.checkpoint)+'</p></aside><div class="row">'+more.join('')+'</div></details></li>';
+    }).join('');
+    return '<section class="card focus-study-order" aria-labelledby="focus-order-title"><h2 id="focus-order-title">What to study first</h2><ol>'+rows+'</ol></section>';
+  }
+  const format='<section class="card focus-review-format" aria-labelledby="final-format"><h2 id="final-format">Final exam format</h2><p><strong>Two-hour window</strong> · Multiple choice and true/false · Independent Week 12-style case · A few listing or short-answer questions</p><p class="small muted">December 4 review. Exact question counts, MC/T/F split and scoring are open.</p></section>';
+  const nav='<nav class="focus-jumps" aria-label="Final exam practice">'+link('focus/listings','Priority listings')+link('focus/clinical','Clinical writing')+
+    link('focus/objective','Mixed MC + T/F')+link('test','Mock exams')+link('focus/extra','Extra practice')+'</nav>';
+  function nextActivity(s){
+    const active=s.activeRuns[0];
+    if(active)return {description:active.label,button:link('run/'+active.id,'Resume saved activity')};
+    for(const step of steps){
+      for(const id of step.w){
+        const w=writtenState(s,id);
+        if(w.status==='pending')return {description:byId.get(id).title||topicTitles[step.key],button:savedWriting(w,'Review your saved answer')};
+        if(w.status!=='reviewed')return {description:topicTitles[step.key],button:action(modeFor(id),id===step.w[0]?step.primary:'Practice '+reviewClinical.find(d=>d.id===id).title.toLowerCase(),id)};
+      }
+      // Finish the named recall tasks before using objective sets as reinforcement.
+      if(!step.w.length && groupFor(step).ids.some(id=>!s.roots[id]?.answered))
+        return {description:topicTitles[step.key],button:action('priority',step.primary,groupFor(step).id)};
+      if(step.key==='swallow' && !s.roots['e2-review-rooting']?.answered)
+        return {description:topicTitles.swallow,button:action('objective','Check infant rooting','e2-review-rooting')};
+    }
+    if(currentObjectiveIds.some(id=>s.roots[id]?.reviewDue))return {description:'Revisit questions flagged by your checked answers.',button:'<button class="btn primary" data-topic="focus-review" data-review-kind="smart">Start smart review</button>'};
+    const remaining=writtenDrills.find(d=>writtenState(s,d.id).status!=='reviewed');
+    if(remaining){
+      const w=writtenState(s,remaining.id);
+      return {description:remaining.title,button:w.status==='pending'?savedWriting(w,'Review your saved answer'):action(modeFor(remaining.id),'Practice this response',remaining.id)};
+    }
+    const uncovered=reviewGroups.find(g=>g.ids.some(id=>!s.roots[id]?.answered));
+    if(uncovered)return {description:uncovered.title,button:action('priority','Practice this topic',uncovered.id)};
+    return {description:'Rehearse across the seven review topics.',button:action('objective','Start mixed practice')};
+  }
+  function overview(s){
+    const next=nextActivity(s);
+    const objectiveCovered=currentObjectiveIds.filter(id=>s.roots[id]?.answered).length;
+    const concepts=[...new Set(currentObjectiveIds.map(id=>byId.get(id).concept))];
+    const writing=s.writing.items.filter(w=>writtenIds.includes(w.id));
+    return '<section class="focus-dashboard" aria-labelledby="focus-next-title"><div class="focus-next"><div><h2 id="focus-next-title">Continue where I left off</h2><p>'+esc(next.description)+'</p></div><div class="focus-next-actions">'+next.button+'</div></div><div class="focus-overview">'+
+      meter(objectiveCovered,currentObjectiveIds.length,'Focus questions covered')+meter(concepts.filter(id=>s.concepts[id]?.mastered).length,concepts.length,'Linked concepts mastered')+meter(writing.filter(w=>w.selfReviewed).length,writing.length,'Written responses reviewed')+
+      '</div><p class="small muted focus-overview-note">Coverage counts checked answers. Linked skills use your course mastery. Written responses count after self-review.</p>'+
+      '<details class="focus-how"><summary>Progress and saved activities</summary>'+D.active(s.activeRuns)+D.history(s.history)+'<div class="row">'+link('review','Review due skills')+link('backup','Back up progress')+'</div></details></section>';
+  }
+  function writtenCards(s,drills){
+    return '<div class="focus-grid">'+drills.map(drill=>{
+      const q=byId.get(drill.id), mode=modeFor(q.id);
+      const teaching=mode==='listings'?'<details class="focus-study"><summary>Study the list</summary><ol>'+q.rubric.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ol><p class="small">'+source(q)+'</p></details>':'';
+      return '<article class="card"><h3>'+esc(drill.title)+'</h3>'+cue(drill)+D.writing(writtenState(s,q.id))+'<p>'+esc(q.preview)+'</p>'+teaching+'<div class="row">'+action(mode,mode==='listings'?'Write this list':'Write your response',q.id)+link('learn/'+q.chapter,'Study chapter')+'</div></article>';
+    }).join('')+'</div>';
+  }
+  function writtenPage(mode,s){
+    const isList=mode==='listings',drills=isList?reviewListings:reviewClinical;
+    const method=isList?'':'<details class="focus-study"><summary>How to structure a clinical response</summary><ol class="focus-method-steps"><li><strong>Finding</strong><span>What happened?</span></li><li><strong>Interpretation</strong><span>What does it suggest?</span></li><li><strong>Alternative</strong><span>What else fits?</span></li><li><strong>Decision</strong><span>What can you justify?</span></li></ol></details>';
+    return section(sectionNames[mode],D.writingSummary(drills.map(d=>writtenState(s,d.id)),isList?'listings':'written prompts')+method+
+      '<div class="row">'+action(mode,isList?'Practice all three listings':'Practice all five prompts')+link('focus-paper/'+mode,'Printable practice')+(isList?'':link('case-study/1','Guided eight-part case'))+'</div>'+writtenCards(s,drills)+link('focus/extra','More Exam 1-style practice'));
+  }
+  function objectivePage(s){
+    const covered=currentObjectiveIds.filter(id=>s.roots[id]?.answered).length;
+    return section('Mixed MC + T/F','<article class="card"><p><strong>10 questions per practice set.</strong> Each set includes five multiple-choice and five true/false items across the seven topics. The selection favors questions you have seen least.</p>'+
+      meter(covered,currentObjectiveIds.length,'Review questions covered')+'<div class="row">'+action('objective','Start mixed practice')+link('focus-paper/objective','Printable mixed practice')+
+      (currentObjectiveIds.some(id=>s.roots[id]?.reviewDue)?'<button class="btn" data-topic="focus-review" data-review-kind="smart">Review misses and uncertain answers</button>':'')+'</div></article>');
+  }
   const notes={
     feeding:['e2-pfd','Ask what the child can take by mouth for their age, then identify the domain that explains the concern.',
       [['Nutritional','What is the child actually consuming?','Intake and growth history.'],['Feeding skill','What can the child manage at the table?','Posture, utensil use and texture management.'],['Psychosocial','What happens between the child and caregiver?','Observe a meal and ask how each person responds.'],['Medical','What health factors affect feeding?','History and clinical findings that warrant medical input.']],
@@ -140,67 +259,60 @@
       [['Recommendation','What should happen next?','Name the finding and explain how the step addresses it.'],['Diagnosis code','Which condition is supported?','Match the documented diagnosis to ICD-10-CM.'],['Service code','What was done at this visit?','Match the performed service to CPT.']],
       'If you removed the finding, could you still justify exactly the same recommendation?','Week 12, slides 18–21 and 29–35.']
   };
-  function areas(s){
-    return section('areas','Course concepts','Five areas to work through',groups.map((g,i)=>{
-      const [chapter,takeaway,rows,checkpoint,loc]=notes[g.id];
-      return `<article class="card focus-priority"><p class="focus-number">${number(i)}</p><h3>${g.title}</h3>${D.group(s.byGroup[g.id])}<p>${takeaway}</p><details class="focus-study"><summary>Study the distinctions</summary><div class="tablewrap" tabindex="0" role="region" aria-label="${g.title} comparison"><table class="topic-table"><thead><tr><th>Distinction</th><th>Question to ask</th><th>Evidence to use</th></tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((cell,n)=>n===0?'<td><mark class="study-term">'+esc(cell)+'</mark></td>':n===1?'<td><mark class="study-definition">'+esc(cell)+'</mark></td>':'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')}</tbody></table></div><aside class="focus-rule"><strong class="checkpoint-key">Understanding checkpoint</strong><p>${checkpoint}</p></aside><p class="small">${loc}</p></details><div class="row">${action('priority','Drill '+g.ids.length+' questions',g.id)}${link('learn/'+chapter,'Full chapter')}</div></article>`;
-    }).join(''));
+  function earlierTopic(s,g){
+    const [chapter,takeaway,rows,checkpoint,loc]=notes[g.id];
+    const table=rows.map(([term,question,evidence])=>'<tr><td><mark class="study-term">'+esc(term)+'</mark></td><td><mark class="study-definition">'+esc(question)+'</mark></td><td>'+esc(evidence)+'</td></tr>').join('');
+    return '<article class="card"><h3>'+esc(g.title)+'</h3>'+D.group(s.byGroup[g.id])+'<details class="focus-study"><summary>Study the distinctions</summary><p>'+esc(takeaway)+'</p><div class="tablewrap" tabindex="0" role="region" aria-label="'+esc(g.title)+'"><table class="topic-table"><thead><tr><th>Distinction</th><th>Question to ask</th><th>Evidence to use</th></tr></thead><tbody>'+table+'</tbody></table></div><aside class="focus-rule"><strong class="checkpoint-key">Understanding checkpoint</strong><p>'+esc(checkpoint)+'</p></aside><p class="small">'+esc(loc)+'</p></details><div class="row">'+action('priority','Practice '+g.ids.length+' questions',g.id,false)+link('learn/'+chapter,'Full chapter')+'</div></article>';
   }
-  function lists(s){
-    const cards=listings.map((drill,i)=>{
-      const {id,title}=drill;
-      const q=byId.get(id);
-      return `<article class="card"><p class="focus-number">${number(i)}</p><h3>${title}</h3>
-        ${drillCue(drill)}${D.writing(s.writing.listings[i])}<p>${esc(q.preview)}</p>
-        <details class="focus-study"><summary>Study the list</summary><ol>${q.rubric.map(v=>'<li>'+esc(v)+'</li>').join('')}</ol><p class="small">${source(q)}</p></details>
-        <div class="row">${action('listings','Write this list',id)}${link('learn/'+q.chapter,'Study chapter')}</div></article>`;
-    }).join('');
-    return section('listings','Recall it without choices','Priority listings',D.writingSummary(s.writing.listings,'listings')+
-      '<p>Write each set from memory or open its study card first.</p><div class="row">'+action('listings','Practice all six listings')+link('focus-paper/listings','Printable listing practice')+'</div><div class="focus-grid">'+cards+'</div>');
+  function extras(s){
+    const optional=[listings[3],listings[4],listings[5],caseFramework,
+      {...clinical[3],cue:'Additional coding depth',note:'Dec. 4 emphasized recognizing diagnosis versus procedure. This older drill asks for the exact entries used in class.'},
+      {...article,cue:'Additional article practice',note:'The December review focused on the surgical decision and reported changes. This drill goes further into the questionnaire sample.'}];
+    return section('Extra practice','<p>Use these after the December review priorities.</p>'+writtenCards(s,optional)+
+      '<h3>Broader chapter practice</h3>'+earlierGroups.map(g=>earlierTopic(s,g)).join('')+
+      '<details class="focus-study"><summary>Class project reflection</summary><p>Dec. 4, around 14–15 minutes. She described a possible takeaway question. Recall one thing you learned by locating and evaluating a resource in your own project.</p></details>'+
+      '<div class="row">'+link('focus/readings','Browse all Focus readings')+'</div>');
   }
-  function cases(s){
-    const steps=[['Finding','What did the client do, or what did the source report?'],['Interpretation','What does that evidence suggest?'],['Alternative','What else could account for the finding?'],['Decision','What can you justify, and what still needs checking?']];
-    const cards=clinical.map((drill,i)=>`<article class="card"><span class="focus-number">${number(i)}</span>
-      <div><h3>${esc(drill.title)}</h3>${drillCue(drill)}${D.writing(s.writing.clinical[i])}<p>${esc(byId.get(drill.id).preview)}</p></div>
-      ${action('clinical','Write your response',drill.id)}</article>`).join('');
-    return section('clinical','Explain the assessment decision','Clinical writing',D.writingSummary(s.writing.clinical,'written prompts')+
-      '<div class="card focus-method"><h3>A useful way to organize your answer</h3><ol class="focus-method-steps">'+steps.map(([h,t])=>`<li><strong>${h}</strong><span>${t}</span></li>`).join('')+'</ol><p class="small">Answer the parts the prompt asks for. After submitting, compare your first response with the checklist and a worked answer.</p><div class="row">'+action('clinical','Practice all five prompts')+link('case-study/1','Guided eight-part case')+link('focus-paper/clinical','Printable clinical practice')+'</div></div><div class="focus-case-list">'+cards+'</div>');
-  }
-  function objective(s){
-    return section('objective','Recognize the precise distinction','Multiple choice',D.objective(s)+'<article class="card"><p><strong>10 questions per set.</strong> Practice two from each focus area. New sets favor the questions you have seen least across the 80-question pool.</p><div class="row">'+action('objective','Start 10-question set')+link('focus-paper/objective','Printable questions')+'</div></article>');
-  }
-  function repeated(){
-    return section('emphasis','From lectures and class activities','Repeated points','<div class="focus-grid"><article class="card"><h3>Pediatric feeding disorder</h3><p>The October 26 lecture revisits <mark class="study-emphasis">the four dysfunction domains</mark>. On October 30 she asked the class to supply a missing domain. Practice stating the definition and giving a distinct example for each domain.</p>'+action('listings','Practice the PFD listing',listingIds[0])+'</article><article class="card"><h3>Assigned article</h3><p>On November 2 the instructor flagged <mark class="study-emphasis">the supraglottoplasty article</mark>. Identify who described the outcomes and what those observations can support.</p>'+action('clinical','Practice the article','e2-focus-article')+'</article><article class="card"><h3>Independent case reasoning</h3><p>On November 20 the instructor pointed to the second worksheet as preparation for doing similar work with less guidance. Practice tracing each conclusion to a finding.</p>'+link('case-study/1','Work through the eight parts')+'</article><article class="card"><h3>Fluency outside the clinic</h3><p>The Week 10 lecture asks what you would do if a client speaks fluently during the visit. Practice choosing a sample that addresses the reported setting and explaining the limits of a single observation.</p>'+action('priority','Practice fluency','fluency')+'</article><article class="card"><h3>Result, interpretation, impression and diagnosis</h3><p>Week 12 slide 9 flags this distinction for exams. Start with what you observed and explain what extra evidence each level of conclusion requires.</p>'+action('clinical','Practice the report distinction','e2-w12-integration-written')+'</article></div>');
-  }
-  const format='<details class="focus-format"><summary>Final format and course evidence</summary><section class="focus-blueprint card"><h2>What to rehearse</h2><div class="focus-split"><div><strong>Multiple choice</strong><span>15 items on each practice form</span></div><div><strong>Independent case</strong><span>One eight-part response on each form</span></div><div><strong>Written recall</strong><span>Separate listing and clinical drills</span></div></div><p>The Week 12 case activities and November 20 discussion support independent case practice. The official item counts, weights and time limit remain unconfirmed.</p></section></details>';
   F.page=function(key,runs,values){
     const s=window.DXFocusProgress.summarize(runs,values,bank,F);
-    const sections={areas:()=>areas(s),listings:()=>lists(s),clinical:()=>cases(s),objective:()=>objective(s),
-      emphasis:repeated,mocks:()=>section('mocks','Independent practice','Full-format rehearsals',C.finalExam.menu(runs))};
-    if(Object.hasOwn(sections,key))return back+sections[key]();
-    return studyOrder()+window.DXGuideDesign.legend(T.guide)+D.dashboard(s,bank,'Next multiple-choice focus area')+D.active(s.activeRuns)+format+nav+
-      Object.values(sections).map(render=>render()).join('')+D.history(s.history);
+    if(key==='listings'||key==='clinical')return back+writtenPage(key,s);
+    if(key==='objective')return back+objectivePage(s);
+    if(key==='extra'||key==='areas')return back+extras(s);
+    if(key==='emphasis')return back+studyOrder();
+    if(key==='mocks')return back+section('Mock exams',link('test','Open mock exams'));
+    return format+overview(s)+nav+studyOrder();
   };
+  // Reserve a place for every reviewed topic, then fill the remaining slots of each
+  // type. Exposure is shared across sessions, including an unfinished earlier set.
+  function mixedSet(runs,randomize){
+    const seen=new Map();
+    for(const r of Object.values(runs||{}))for(const o of r.items||[])if(!o.rep)seen.set(o.id,(seen.get(o.id)||0)+1);
+    const order=ids=>randomize?window.DXTopicEngine.shuffle(ids):ids.slice();
+    const chosen=[], counts={mc:0,tf:0};
+    function pick(ids){
+      const candidates=order(ids).filter(id=>!chosen.includes(id)&&counts[byId.get(id).type]<5);
+      candidates.sort((a,b)=>(seen.get(a)||0)-(seen.get(b)||0));
+      if(!candidates.length)return false;
+      const id=candidates[0];chosen.push(id);counts[byId.get(id).type]++;return true;
+    }
+    const singleType=reviewGroups.filter(g=>g.ids.every(id=>byId.get(id).type==='tf'));
+    singleType.forEach(g=>pick(g.ids));
+    order(reviewGroups.filter(g=>!singleType.includes(g))).forEach(g=>pick(g.ids));
+    for(let slot=chosen.length;slot<10;slot++)pick(currentObjectiveIds);
+    return order(chosen);
+  }
+  F.select=runs=>mixedSet(runs,true);
   F.paper=function(mode){
-    const written=mode==='listings'?listings:mode==='clinical'?clinical:null;
-    const ids=written?written.map(drill=>drill.id):mode==='objective'?groups.flatMap(g=>[g.ids[2],g.ids[12]]):null;
+    const drills=mode==='listings'?reviewListings:mode==='clinical'?reviewClinical:null;
+    const ids=drills?drills.map(d=>d.id):mode==='objective'?mixedSet({},false):null;
     if(!ids)return back+'<p>Choose a printable set in Exam focus.</p>';
-    const title={listings:'Priority listing practice',clinical:'Clinical written-response practice',objective:'Multiple-choice practice'}[mode];
-    return `<section class="card">${link('focus/'+mode,'Back to '+sectionNames[mode])}<h2>${title}</h2><p>${ids.length} questions · Name __________________ Date __________</p><button class="btn" data-topic="print">Print / Save PDF</button></section>`+ids.map((id,i)=>{
-      const q=byId.get(id);
-      const space=q.type==='mc'?'<ol type="A">'+q.options.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>':
-        Array(mode==='clinical'?8:q.rubric.length).fill('<p class="focus-write-line">__________________________________________________</p>').join('');
-      const cue=written?`<p class="small focus-drill-cue"><strong>${esc(written[i].cue)}</strong></p>`:'';
-      return `<article class="card paper-question"><h3>${i+1}. ${esc(q.stem)}</h3>${cue}${space}</article>`;
-    }).join('');
-  };
-
-  F.select=function(runs) {
-    const exposure=new Map();
-    for(const r of Object.values(runs))for(const o of r.items)if(!o.rep && allowed.has(o.id))
-      exposure.set(o.id,(exposure.get(o.id)||0)+1);
-    const shuffle=window.DXTopicEngine.shuffle;
-    return shuffle(groups.flatMap(g=>shuffle(g.ids).sort((a,b)=>(exposure.get(a)||0)-(exposure.get(b)||0)).slice(0,2)));
+    return '<section class="card">'+link('focus/'+mode,'Back to '+sectionNames[mode])+'<h2>'+esc(sectionNames[mode])+' practice</h2><p>'+ids.length+' questions · Name __________________ Date __________</p><button class="btn" data-topic="print">Print / Save PDF</button></section>'+
+      ids.map((id,i)=>{
+        const q=byId.get(id);
+        const options=q.type==='mc'?q.options:q.type==='tf'?['True','False']:null;
+        const space=options?'<ol type="A">'+options.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>':Array(mode==='clinical'?8:q.rubric.length).fill('<p class="focus-write-line">__________________________________________________</p>').join('');
+        return '<article class="card paper-question"><h3>'+(i+1)+'. '+esc(q.stem)+'</h3>'+(drills?cue(drills[i]):'')+space+'</article>';
+      }).join('');
   };
   C.focusPractice=F;
 })();

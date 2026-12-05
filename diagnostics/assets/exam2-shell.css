@@ -177,3 +177,15 @@ body.dx-exam2-shell::before {content:"";position:fixed;inset:0;z-index:-1;pointe
  .dx-exam2-shell main#app {max-width:none;padding:0}
  .dx-exam2-shell #app .card {background:#fff;color:#111;border-color:#bbb}
 }
+
+#app .study-focus .focus-review-format {padding:16px 22px}
+#app .study-focus .focus-review-format h2 {margin:0 0 6px}
+#app .study-focus .focus-review-format p {margin:4px 0;font-size:18px;line-height:1.5}
+#app .study-focus .focus-review-format .small,
+#app .study-focus .focus-overview-note {font-size:16px;line-height:1.55}
+.study-focus .focus-review-format + .focus-dashboard {margin-top:16px}
+.study-focus .focus-study-order .focus-case-parts[open] {padding-bottom:6px}
+.study-focus .focus-review-format + .focus-dashboard .focus-next-actions .btn {white-space:normal;text-align:center}
+@media(max-width:700px) {
+ .study-focus .focus-study-order .focus-case-parts .row .btn {flex-shrink:1;white-space:normal}
+}
