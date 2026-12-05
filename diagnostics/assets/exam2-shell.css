@@ -189,3 +189,16 @@ body.dx-exam2-shell::before {content:"";position:fixed;inset:0;z-index:-1;pointe
 @media(max-width:700px) {
  .study-focus .focus-study-order .focus-case-parts .row .btn {flex-shrink:1;white-space:normal}
 }
+
+.final-codes {width:100%;border-collapse:collapse;margin:12px 0}
+.final-codes :is(td,th) {padding:6px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.final-codes th:first-child {white-space:nowrap}
+.final-write-line {height:1.75em;border-bottom:1px solid currentColor;opacity:.5}
+@media print {
+ .final-paper-tools {display:none!important}
+ .final-paper-case, .final-paper-case .final-profile {break-inside:auto}
+ .final-paper-case h3, .final-paper-case h4 {break-after:avoid}
+ .final-codes tr {break-inside:avoid}
+ .final-codes {color:#111;break-inside:avoid}
+ .final-codes :is(td,th) {padding:3px 8px}
+}

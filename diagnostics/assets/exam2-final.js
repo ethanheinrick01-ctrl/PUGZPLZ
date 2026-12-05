@@ -10,26 +10,69 @@
   const mode = 'final-mc-case-v1';
   const stemHTML = stem => esc(stem).replace(/\b(NOT|LEAST|EXCEPT)\b/g,'<strong>$1</strong>');
   const noteKey = part => 'exam2-final-study-benji-v1-step-' + part;
-  function profile(q) {
-    return '<section class="card final-profile"><h3>'+esc(q.patient)+'</h3>'+
-      q.record.map(([label,text])=>'<h4>'+esc(label)+'</h4><p>'+esc(text)+'</p>').join('')+'</section>';
+  const partLabels = {mc: 'Multiple choice', tf: 'True / False', listing: 'Listings and short answers', clinical: 'Independent case'};
+  const numerals = ['I','II','III','IV'];
+
+  function part(q) {
+    return q.type === 'list' ? (q.responseKind === 'clinical' ? 'clinical' : 'listing') : q.type;
+  }
+  function sections(items) {
+    return [...new Set(items.map(item => part(item.snapshot || item)))];
+  }
+  function partHeading(group, order) {
+    return 'Part ' + numerals[order.indexOf(group)] + ' · ' + partLabels[group];
+  }
+  function formatSummary(items) {
+    const count = group => items.filter(item => part(item.snapshot || item) === group).length;
+    return sections(items).map(group => {
+      const n = count(group);
+      const label = {mc: 'multiple choice', tf: 'true/false', listing: 'listings or short answers', clinical: 'independent case'}[group];
+      return n + ' ' + label;
+    }).join(' · ');
+  }
+  function profile(q, print = false) {
+    const record = q.record.map(([label, text]) => '<h4>'+esc(label)+'</h4><p>'+esc(text)+'</p>').join('');
+    let reference = '';
+    if (q.codeReference?.length) {
+      const rows = q.codeReference.map(([code, description]) =>
+        '<tr><th scope="row">'+esc(code)+'</th><td>'+esc(description)+'</td></tr>').join('');
+      const table = '<table class="final-codes" aria-label="Code reference"><thead><tr><th scope="col">Code</th><th scope="col">Description</th></tr></thead><tbody>'+rows+'</tbody></table>';
+      reference = print ? '<h4>Code reference</h4>'+table : '<details class="source-box"><summary>Code reference</summary>'+table+'</details>';
+    }
+    return '<section class="card final-profile"><h3>'+esc(q.patient)+'</h3>'+record+reference+'</section>';
   }
   function menu(runs) {
-    return '<p>Each untimed form has 15 multiple-choice questions and one independent written case. Answers and case feedback unlock when you finish. The official final’s counts and weights are still open.</p><div class="focus-grid">'+F.forms.map(form=>{
-      const attempts = Object.values(runs).filter(r=>r.formId===form.id).sort((a,b)=>b.startedAt-a.startedAt);
-      const active = attempts.filter(r=>r.status==='active'), last = attempts.find(r=>r.status!=='active');
-      return '<article class="card"><h3>'+esc(form.title)+'</h3>'+
-        active.map(r=>'<p><a class="btn" href="#/topic/run/'+esc(r.id)+'">Resume '+esc(form.title)+'</a> · '+Object.keys(r.responses).length+'/16 submitted</p>').join('')+
-        (last?'<p class="small">Last result · '+E.score(last).points+'/15 MC · <a href="#/topic/results/'+esc(last.id)+'">Review attempt</a></p>':(!active.length?'<p class="small muted">Not started in this browser.</p>':''))+
-        '<p>15 multiple choice · 1 independent case · untimed</p><div class="row"><button class="btn primary" data-topic="final-start" data-form="'+form.id+'">'+(attempts.length?'Start a new attempt':'Start '+esc(form.title))+'</button><a class="btn" href="#/topic/paper/'+form.id+'">Printable form</a></div></article>';
-    }).join('')+'</div><p>'+studyLink+' <a class="btn" href="#/topic/focus">Exam focus</a></p>';
+    const intro = '<p>Each untimed form follows the December 4 review. The counts below are for practice. You can use the code reference during the case and review your answers and writing checklists after finishing the form.</p>';
+    const cards = F.forms.map(form => {
+      const attempts = Object.values(runs).filter(r => r.formId === form.id).sort((a,b) => b.startedAt-a.startedAt);
+      const active = attempts.filter(r => r.status === 'active');
+      const last = attempts.find(r => r.status !== 'active');
+      const resume = active.map(r =>
+        '<p><a class="btn" href="#/topic/run/'+esc(r.id)+'">Resume '+esc(form.title)+'</a> · '+Object.keys(r.responses).length+'/'+r.items.length+' submitted</p>').join('');
+      let lastResult = active.length ? '' : '<p class="small muted">Not started in this browser.</p>';
+      if (last) {
+        const score = E.score(last);
+        const label = sections(last.items).includes('tf') ? 'objective' : 'MC';
+        lastResult = '<p class="small">Last result · '+score.points+'/'+score.max+' '+label+' · <a href="#/topic/results/'+esc(last.id)+'">Review attempt</a></p>';
+      }
+      return '<article class="card"><h3>'+esc(form.title)+'</h3>'+resume+lastResult+
+        '<p>'+formatSummary(form.items)+'</p><div class="row"><button class="btn primary" data-topic="final-start" data-form="'+esc(form.id)+'">'+
+        (attempts.length?'Start a new attempt':'Start '+esc(form.title))+'</button><a class="btn" href="#/topic/paper/'+esc(form.id)+'">Printable form</a></div></article>';
+    });
+    return intro+'<div class="focus-grid">'+cards.join('')+'</div><p>'+studyLink+' <a class="btn" href="#/topic/focus">Exam focus</a></p>';
   }
   function makeRun(formId, runId) {
-    const form = F.forms.find(f=>f.id===formId);
+    const form = F.forms.find(f => f.id === formId);
     if (!form) return null;
     const run = E.makeRun('test',form.items,Date.now(),runId);
-    run.formId=form.id; run.label=form.title; run.scoreMode=mode; run.deadlineAt=null;
-    for(const item of run.items) if(item.snapshot.type==='mc') item.view=item.snapshot.options.map((_,i)=>i);
+    run.formId = form.id;
+    run.formVersion = F.version;
+    run.label = form.title;
+    run.scoreMode = mode;
+    run.deadlineAt = null;
+    for (const item of run.items) {
+      if (item.snapshot.type === 'mc') item.view = item.snapshot.options.map((_, i) => i);
+    }
     return run;
   }
   function study(part, state) {
@@ -46,44 +89,90 @@
       (n<8?'<a class="btn primary" href="#/topic/case-study/'+(n+1)+'">Next · '+esc(F.steps[n])+'</a>':menuLink)+'</div></section>';
   }
   function paper(formId) {
-    const form=F.forms.find(f=>f.id===formId);
-    if(!form) return '<p>Choose a final mock to print.</p>'+menuLink;
-    return '<div class="row">'+menuLink+'<button class="btn primary" data-topic="print">Print / Save PDF</button></div><p>Name ________________________ &nbsp; Date ______________</p>'+
-      form.items.map((q,i)=>q.type==='mc'?'<article class="card paper-question"><h3>'+ (i+1)+'. '+stemHTML(q.stem)+'</h3><ol type="A">'+q.options.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></article>':
-        '<section class="card"><h2>Part II · Independent case</h2>'+profile(q)+'<p>'+esc(q.stem)+'</p>'+Array(9).fill('<p class="focus-write-line">______________________________________</p>').join('')+'</section>').join('');
+    const form = F.forms.find(f => f.id === formId);
+    if (!form) return '<p>Choose a final mock to print.</p>'+menuLink;
+    const order = sections(form.items);
+    const questions = form.items.map((q,i) => {
+      const group = part(q);
+      const heading = !i || part(form.items[i-1]) !== group ? '<h2>'+partHeading(group, order)+'</h2>' : '';
+      let field;
+      if (group === 'mc') field = '<ol type="A">'+q.options.map(option => '<li>'+esc(option)+'</li>').join('')+'</ol>';
+      else if (group === 'tf') field = '<p>☐ True &nbsp; ☐ False</p>';
+      else field = Array(group === 'clinical' ? 12 : 5).fill('<div class="final-write-line" aria-hidden="true"></div>').join('');
+      const record = group === 'clinical' ? profile(q,true) : '';
+      return heading+'<article class="card '+(group==='clinical'?'final-paper-case':'paper-question')+'">'+
+        record+'<h3>'+(i+1)+'. '+stemHTML(q.stem)+'</h3>'+field+'</article>';
+    });
+    return '<div class="row final-paper-tools">'+menuLink+'<button class="btn primary" data-topic="print">Print / Save PDF</button></div><p>Name ________________________ &nbsp; Date ______________</p>'+questions.join('');
   }
-  // The app's draft, confidence, check and question-navigation handlers serve
-  // these controls. No key, hint or model is rendered in an active final.
-  function session(r,answerHTML,storageOK) {
-    const o=r.items[r.index], q=o.snapshot, submitted=r.responses[o.key], draft=r.drafts[o.key]||{answer:{}};
-    const clinical=q.type==='list', answer=submitted?.answer||draft.answer;
+
+  function answerText(q, answer = {}) {
+    if (q.type === 'list') return answer.text || '';
+    if (q.type === 'tf') return typeof answer.choice === 'boolean' ? (answer.choice ? 'True' : 'False') : '';
+    return q.options[answer.choice] || '';
+  }
+  function session(r, answerHTML, storageOK) {
+    const o = r.items[r.index], q = o.snapshot, submitted = r.responses[o.key];
+    const draft = r.drafts[o.key] || {answer:{}};
+    const answer = submitted?.answer || draft.answer;
+    const group = part(q);
     let response;
-    if(submitted) {
-      response='<p class="saved-text">First response submitted</p><p class="focus-saved-draft">'+esc(clinical?answer.text:q.options[answer.choice])+'</p>';
+    if (submitted) {
+      response = '<p class="saved-text">First response submitted</p><p class="focus-saved-draft">'+esc(answerText(q,answer))+'</p>';
     } else {
-      response=answerHTML(q,o,answer,false)+'<div class="topic-conf"><p id="confidence-label">How confident are you?</p><div class="row" role="group" aria-labelledby="confidence-label">'+
+      const submitLabel = group==='clinical' ? 'Submit case response' : group==='listing' ? 'Submit written response' : 'Submit answer';
+      response = answerHTML(q,o,answer,false)+'<div class="topic-conf"><p id="confidence-label">How confident are you?</p><div class="row" role="group" aria-labelledby="confidence-label">'+
         ['low','medium','high'].map(c=>'<button class="btn '+(draft.confidence===c?'on':'')+'" data-topic="confidence" data-confidence="'+c+'" aria-pressed="'+(draft.confidence===c)+'">'+c[0].toUpperCase()+c.slice(1)+'</button>').join('')+
-        '</div></div><button class="btn primary" data-topic="check" id="topic-check" '+(E.answered(q,answer)&&draft.confidence?'':'disabled')+'>'+(clinical?'Submit case response':'Submit answer')+'</button>';
+        '</div></div><button class="btn primary" data-topic="check" id="topic-check" '+(E.answered(q,answer)&&draft.confidence?'':'disabled')+'>'+submitLabel+'</button>';
     }
-    return '<section class="topic-session"><p class="eyebrow">'+(clinical?'Part II · Independent case':'Part I · Multiple choice')+'</p><div class="qmeta"><span>'+esc(r.label)+' · '+(r.index+1)+' / '+r.items.length+'</span><span class="saved-text" id="run-save">'+(storageOK?'Saved in this browser':'Storage unavailable; export before closing')+'</span></div><div class="mini-bar"><i style="width:'+Math.round(Object.keys(r.responses).length*100/r.items.length)+'%"></i></div>'+
-      '<article class="card qcard">'+(clinical?profile(q):'')+'<h2 class="qstem">'+stemHTML(q.stem)+'</h2>'+response+'<div class="row">'+
+    const nav = r.items.map((item,i) => {
+      const kind = part(item.snapshot), complete = !!r.responses[item.key], here = i===r.index;
+      const name = kind==='clinical' ? 'Independent case' : 'Question '+(i+1)+' · '+partLabels[kind];
+      return '<button class="btn '+(complete?'checked ':'')+(here?'current':'')+'" data-topic="jump" data-index="'+i+'" '+
+        (here?'aria-current="step" ':'')+'aria-label="'+name+(complete?', submitted':'')+'">'+(kind==='clinical'?'Case':i+1)+'</button>';
+    }).join('');
+    return '<section class="topic-session"><p class="eyebrow">'+partHeading(group,sections(r.items))+'</p><div class="qmeta"><span>'+esc(r.label)+' · '+(r.index+1)+' / '+r.items.length+'</span><span class="saved-text" id="run-save">'+(storageOK?'Saved in this browser':'Storage unavailable. Export before closing.')+'</span></div><div class="mini-bar"><i style="width:'+Math.round(Object.keys(r.responses).length*100/r.items.length)+'%"></i></div>'+
+      '<article class="card qcard">'+(group==='clinical'?profile(q):'')+'<h2 class="qstem">'+stemHTML(q.stem)+'</h2>'+response+'<div class="row">'+
       (r.index?'<button class="btn" data-topic="previous">Previous</button>':'')+
       (submitted&&r.index<r.items.length-1?'<button class="btn primary" data-topic="next">Next question</button>':'')+
       '<button class="btn" data-topic="final-finish" data-run="'+esc(r.id)+'">Finish and review</button></div></article>'+
-      '<nav class="qnav" aria-label="Test questions">'+r.items.map((x,i)=>'<button class="btn '+(r.responses[x.key]?'checked ':'')+(i===r.index?'current':'')+'" data-topic="jump" data-index="'+i+'" aria-label="'+(i===15?'Independent case':'Question '+(i+1))+(r.responses[x.key]?', submitted':'')+'">'+(i===15?'Case':i+1)+'</button>').join('')+'</nav></section>';
+      '<nav class="qnav" aria-label="Test questions">'+nav+'</nav></section>';
   }
-  function results(r,answerHTML,feedback,opened) {
-    const score=E.score(r), writing=score.written;
-    return '<h2>'+esc(r.label)+'</h2><div class="run-scores"><div><strong>'+score.points+' / '+score.max+'</strong><span>Multiple choice</span></div><div><strong>'+writing.answered+' / 1</strong><span>Case submitted</span></div><div><strong>'+(writing.reviewed?writing.components+' / '+writing.componentTotal:'—')+'</strong><span>'+(writing.reviewed?'Case components self-reviewed':'Case self-review pending')+'</span></div></div>'+
-      '<section class="card"><h2>Review your responses</h2><p>The eight case components are a practice checklist. Your first response stays saved alongside any reflection.</p>'+
-      r.items.map((o,i)=>{const v=r.responses[o.key], q=o.snapshot, isCase=q.type==='list';
-        return '<details class="source-box" '+(opened(o)||(isCase&&v)?'open':'')+'><summary>'+(isCase?'Independent case':'Question '+(i+1))+' · '+(!v?'Unanswered':isCase?'Review your writing':v.correct?'Correct':'Needs review')+'</summary>'+
-          (isCase?profile(q):'')+'<h3>'+esc(q.stem)+'</h3>'+
-          (v?answerHTML(q,o,v.answer,true)+feedback(q,o,r,v):
-          '<p>No submitted answer.</p>'+(r.drafts[o.key]?.answer?'<p class="focus-saved-draft">Saved draft · '+esc(isCase?r.drafts[o.key].answer.text||'':q.options[r.drafts[o.key].answer.choice]||'')+'</p>':''))+'</details>';
-      }).join('')+'</section><div class="row">'+menuLink+studyLink+'</div>';
+  function resultScores(r) {
+    const tile = (value,label) => '<div><strong>'+value+'</strong><span>'+label+'</span></div>';
+    let html = '';
+    for (const group of sections(r.items)) {
+      const items = r.items.filter(o => part(o.snapshot) === group);
+      if (group === 'mc' || group === 'tf') {
+        const score = E.score({...r,items});
+        html += tile(score.points+' / '+score.max, partLabels[group]);
+      } else if (group === 'listing') {
+        const written = E.score({...r,items}).written;
+        html += tile(written.answered+' / '+written.total,'Written responses submitted')+
+          tile(written.reviewed+' / '+written.total,'Written responses self-reviewed');
+      } else {
+        const written = E.score({...r,items}).written;
+        html += tile(written.answered+' / '+written.total,'Case submitted')+
+          tile(written.reviewed ? written.components+' / '+written.componentTotal : '—', written.reviewed?'Case components self-reviewed':'Case self-review pending');
+      }
+    }
+    return '<div class="run-scores">'+html+'</div>';
+  }
+  function results(r, answerHTML, feedback, opened) {
+    const reviews = r.items.map((o,i) => {
+      const v = r.responses[o.key], q = o.snapshot, group = part(q);
+      const name = group==='clinical' ? 'Independent case' : (group==='listing' ? 'Written response ' : 'Question ')+(i+1);
+      const status = !v ? 'Unanswered' : q.type==='list' ? 'Review your writing' : v.correct ? 'Correct' : 'Needs review';
+      const draftText = answerText(q,r.drafts[o.key]?.answer);
+      const body = v ? answerHTML(q,o,v.answer,true,o.key)+feedback(q,o,r,v) :
+        '<p>No submitted answer.</p>'+(draftText?'<p class="focus-saved-draft">Saved draft · '+esc(draftText)+'</p>':'');
+      return '<details class="source-box" '+(opened(o)||(group==='clinical'&&v)?'open':'')+'><summary>'+name+' · '+status+'</summary>'+
+        (group==='clinical'?profile(q):'')+'<h3>'+esc(q.stem)+'</h3>'+body+'</details>';
+    });
+    return '<h2>'+esc(r.label)+'</h2>'+resultScores(r)+'<section class="card"><h2>Review your responses</h2><p>Use the writing checklists to review your first responses. Any later reflection is saved separately.</p>'+
+      reviews.join('')+'</section><div class="row">'+menuLink+studyLink+'</div>';
   }
   const priorGuide=C.afterGuide;
   C.afterGuide=ch=>(ch.id==='e2-clinical-reasoning'?'<section class="card"><h2>Practice writing a clinical impression</h2>'+studyLink+'</section>':'')+priorGuide(ch);
-  C.finalExam={mode,noteKey,menu,makeRun,study,paper,session,results,studyLink,menuLink};
+  C.finalExam={mode,noteKey,formatSummary,menu,makeRun,study,paper,session,results,studyLink,menuLink};
 })();

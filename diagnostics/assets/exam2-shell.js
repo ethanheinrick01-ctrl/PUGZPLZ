@@ -84,7 +84,10 @@
     const entry = view === 'focus' ? currentSection() : null;
     if(C.finalExam && view==='case-study')return heading('COMD 4756 · Week 12','Guided case study','Work through the eight parts of a diagnostic report. Write your response, then compare it with the worked example.');
     if(C.finalExam && view==='test')return heading('COMD 4756 · Final exam','Final mock exams','Practice the Week 8–12 material and write a clinical impression independently.');
-    if(C.finalExam && view==='paper')return heading('COMD 4756 · Printable form',window.DXFinalExam.forms.find(f=>f.id===window.location.hash.split('/')[3])?.title || 'Final mock exams','15 multiple choice · 1 independent case');
+    if(C.finalExam && view==='paper'){
+      const form=window.DXFinalExam.forms.find(f=>f.id===window.location.hash.split('/')[3]);
+      return heading('COMD 4756 · Printable form',form?.title || 'Final mock exams',form ? C.finalExam.formatSummary(form.items) : '');
+    }
     if (view === 'home' || view === 'guide') return heading('COMD 4756 · Exam 2','Study','Choose a chapter, continue a saved activity, or practice the skills you have studied.');
     if (view === 'focus-paper' && C.focusPractice) return heading('','Exam focus','Printable practice');
     if (view === 'focus') {
