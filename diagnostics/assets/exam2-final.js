@@ -59,7 +59,7 @@
         '<p>'+formatSummary(form.items)+'</p><div class="row"><button class="btn primary" data-topic="final-start" data-form="'+esc(form.id)+'">'+
         (attempts.length?'Start a new attempt':'Start '+esc(form.title))+'</button><a class="btn" href="#/topic/paper/'+esc(form.id)+'">Printable form</a></div></article>';
     });
-    return intro+'<div class="focus-grid">'+cards.join('')+'</div><p>'+studyLink+' <a class="btn" href="#/topic/focus">Exam focus</a></p>';
+    return intro+'<div class="focus-grid">'+cards.join('')+'</div><p><a class="btn" href="#/topic/focus/notes">Exam Focus notes</a> '+studyLink+' <a class="btn" href="#/topic/focus">Exam focus</a></p>';
   }
   function makeRun(formId, runId) {
     const form = F.forms.find(f => f.id === formId);

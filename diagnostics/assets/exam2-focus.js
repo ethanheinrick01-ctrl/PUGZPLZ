@@ -58,7 +58,7 @@
     {id:'e2-review-article-clinical', title:'Explain surgical candidacy and the article finding', cue:'Explicit review target', note:'Dec. 4, 16:21–18:34. Explain which concerns prompted team assessment and what the study measured.'},
     {...clinical[2], cue:'Week 12 worksheet practice', note:'Both class activities ask you to connect recommendations to findings. Two recommendations is the lab’s practice count.'}
   ];
-  const sectionNames = {areas:'Additional topic practice',listings:'Priority listings',clinical:'Clinical writing',objective:'Mixed MC + T/F',emphasis:'Review priorities',mocks:'Mock exams',extra:'Extra practice',readings:'Focus readings'};
+  const sectionNames = {areas:'Additional topic practice',listings:'Priority listings',clinical:'Clinical writing',objective:'Mixed MC + T/F',emphasis:'Review priorities',mocks:'Mock exams',extra:'Extra practice',readings:'Focus readings',notes:'Exam Focus notes'};
   const additions = [
     ['e2-focus-swallow-sequence','e2-w10-dysphagia-phases','e2-dysphagia','Week 10 Dysphagia, slide 3 and October 26 lecture'],
     ['e2-focus-case-framework','e2-w12-integration','e2-clinical-reasoning','Week 12 activities A and B, questions 1–8 and November 20 case discussion'],
@@ -141,6 +141,75 @@
   function section(title,body){
     return '<section class="focus-section"><h2>'+esc(title)+'</h2>'+body+'</section>';
   }
+  function studySheet(){
+    const pages = [
+      [
+        ['One adult assessment per population', 'Week 9 · Chapter 14, slides 12, 15, 20 and 24. Dec. 4 review, 12:52 and 24 min.', [
+          ['Aphasia', 'WAB-R.', 'Assess language across speaking, comprehension, reading and writing.'],
+          ['Right hemisphere damage', 'MIRBI-2.', 'Look for changes in inference, emotional tone of voice and attention to one side.'],
+          ['Traumatic brain injury', 'SCATBI.', 'Assess cognitive abilities such as attention, memory and organization.'],
+          ['Dementia', 'DRS-2.', 'ABCD-2 is another assessment on the slide.'],
+          ['Screening', 'MoCA, MMSE and SLUMS help decide who needs further evaluation. A diagnostic evaluation investigates the cause. Some assessment tools appear on more than one population’s list.']
+        ]],
+        ['Pediatric feeding disorder (PFD)', 'Week 10 · PFD slides 9–15. Dec. 4 review, about 7:28.', [
+          ['Definition', 'Oral intake is impaired for the child’s age and is associated with dysfunction in one or more of four domains.'],
+          ['Medical', 'A health condition interferes with eating or drinking, such as breathing difficulty during feeds.'],
+          ['Nutritional', 'Intake falls short of nutrient or energy needs. A restricted diet can leave nutrient gaps even with adequate weight gain.'],
+          ['Feeding skill', 'Difficulty managing an age-appropriate texture, chewing or using a utensil. A modified texture may help.'],
+          ['Psychosocial', 'Distress, avoidance or strained caregiver–child interaction disrupts meals.']
+        ]],
+        ['Swallowing and infant feeding', 'Week 10 · Dysphagia slides 3 and 14–21. Dec. 4 review, about 8 and 22 min.', [
+          ['Four phases in order', 'Oral preparatory → oral transit → pharyngeal → esophageal.', 'Chew and form the bolus, move it backward, move it through the pharynx while protecting the airway, then transport it toward the stomach.'],
+          ['Rooting', 'Touch beside the mouth → the infant turns toward that side to find the nipple. Pressure on the gums elicits phasic biting.'],
+          ['Sucking', 'Nonnutritive sucking involves no liquid. Nutritive sucking requires coordination of sucking, swallowing and breathing.'],
+          ['Airway protection', 'Penetration enters the airway but stays above the vocal folds. Aspiration passes below them. Residue is material left after the swallow. Silent aspiration can occur without a cough.'],
+          ['Swallow studies', 'VFSS (modified barium swallow) uses moving X-rays. FEES uses a flexible endoscope to view the pharynx and larynx.']
+        ]],
+        ['The supraglottoplasty article', 'Kanotra et al. (2018), pp. 122–126. Dec. 4 review, 16:21–18:34.', [
+          ['Laryngomalacia', 'Tissue above the vocal folds collapses inward during inhalation. It can cause noisy breathing called stridor.'],
+          ['Surgical candidacy', 'Breathing and oxygenation, feeding safety including aspiration, and weight gain.', 'The ENT assesses the airway. The SLP assesses feeding and swallowing.'],
+          ['What the study measured', 'Caregivers completed a 10-question survey before surgery and three months later. It covered swallowing symptoms, social burden and caregiver concerns. Families reported less choking and easier breathing during feeds.'],
+          ['What the result supports', 'Families perceived improvement. Establishing whether aspiration has resolved requires a swallowing assessment.']
+        ]]
+      ],
+      [
+        ['Fluency', 'Week 10 · Fluency slides 3–13 and Nov. 2 lecture. Dec. 4 review, 8:28–10:57.', [
+          ['Stuttering and cluttering', 'Stuttering can include sound or syllable repetitions, prolongations and blocks. Cluttering often has a rapid or irregular rate, collapsed syllables and reduced clarity. The two can coexist.'],
+          ['Iceberg model', 'Above the surface are observable events such as repetitions or tension. Below are anticipation, fear and avoidance. Ask the speaker about participation and words they avoid.'],
+          ['Demands–capacities model', 'Time pressure, language complexity or an audience can increase demands. Compare these with the speaker’s available skills and resources across situations.'],
+          ['Measuring a sample', 'Course disfluency index = events ÷ total words × 100. For a type-specific index, count just that type. Mean duration = total seconds of timed events ÷ number timed. Speech rate = words ÷ minutes. State whether disfluent time was included.'],
+          ['Course guideposts', 'The course flags a total index ≥10%, a part-word repetition, prolongation or broken-word index ≥3%, or a mean duration ≥1 second. Also consider secondary behaviors such as facial tension and the speaker’s own concerns.']
+        ]],
+        ['Speaking valves and resonance', 'Week 11 · Speaking Valves slides 2–7 and Resonance slides 4–10. Dr. Gonsoulin flagged both for T/F on Dec. 4, 2:16–3:50.', [
+          ['One-way speaking valve', 'Opens on inhalation through the tracheostomy tube. Closes on exhalation so air travels up past the vocal folds and out the mouth or nose.'],
+          ['SLP and team roles', 'Assess upper-airway patency, breathing, oxygenation, secretion clearance, cough and voicing. A conventional valve requires a clear path for exhalation and a fully deflated cuff if the tube has one.'],
+          ['Resonance and airflow', 'Hypernasality is excess nasal resonance, especially on vowels. Hyponasality is reduced nasal resonance. Nasal emission is air escaping through the nose on pressure consonants such as /p/ or /s/.'],
+          ['Velopharyngeal function', 'Incomplete closure during oral speech can allow air to escape through the nose. The oral exam shows structure. The SLP listens to speech. The team can use nasopharyngoscopy to see closure during speech.']
+        ]],
+        ['Assessment terms and code types', 'Weeks 9 and 12 · Medical conditions and clinical reasoning. Dec. 4 review, about 1–6 and 25–28 min.', [
+          ['Medical history', 'A medical diagnosis guides what to assess. The person’s own performance establishes which communication or swallowing abilities are affected.'],
+          ['Results and interpretation', 'A score or observation is a result. Interpretation explains what it means for communication. When reports disagree, compare the tasks, settings and skills each source sampled.'],
+          ['Speech-sound clues', 'Articulation involves individual sounds. Phonological errors follow patterns across words. Inconsistent errors across repetitions, disrupted transitions and unusual stress suggest childhood apraxia of speech. Weakness or poor movement coordination points toward motor execution. Check hearing for auditory access.'],
+          ['ICD-10-CM and CPT', 'ICD-10-CM identifies the supported diagnosis. CPT identifies the evaluation or treatment actually performed.']
+        ]],
+        ['Other short lists from lecture', 'Weeks 8–9 · Child language and adult assessment. Oct. 14, 16 and 21 lectures. Project reflection mentioned Dec. 4, about 14–15 min.', [
+          ['Five language domains', 'Phonology = sound system. Morphology = word structure. Syntax = sentence structure. Semantics = meaning. Pragmatics = social use.'],
+          ['Language and speech samples', 'A language sample shows vocabulary, syntax, initiation and turn-taking. A speech-sound sample shows production errors and intelligibility.'],
+          ['Favorable signs in late talkers', 'Effective gestures or other nonverbal communication, strong understanding, and age-appropriate speech sounds in the words the child uses.'],
+          ['Glasgow Coma Scale', 'Eye opening, verbal response and motor response.'],
+          ['Possible project takeaway', 'Be ready to name one thing you learned about finding or judging an assessment resource.']
+        ]]
+      ]
+    ];
+    const card = ([title, source, rows]) =>
+      '<article class="card"><h2>'+esc(title)+'</h2><dl>'+rows.map(([term, meaning, detail]) =>
+        '<div><dt>'+esc(term)+'</dt><dd>'+(detail?'<strong>'+esc(meaning)+'</strong> '+esc(detail):esc(meaning))+'</dd></div>').join('')+
+      '</dl><p class="small muted dx-note-source">'+esc(source)+'</p></article>';
+    return '<div class="row focus-back">'+link('focus','← Exam focus')+
+      '<button type="button" class="btn" data-topic="print">Print / Save PDF</button></div>'+
+      '<div class="dx-focus-notes">'+pages.map(cards =>
+        '<div class="focus-grid dx-notes-page">'+cards.map(card).join('')+'</div>').join('')+'</div>';
+  }
   const steps=[
     {key:'case',w:['e2-review-worksheet','e2-w12-integration-written','e2-w12-differential-written'],primary:'Work the other worksheet',
       cue:'Confirmed final activity',note:'Dec. 4, 4:06–5:53 and 25–28 min. She twice pointed back to the Moodle cases and asked how you would reason through conflicting findings and poor intelligibility.',
@@ -186,7 +255,7 @@
     return '<section class="card focus-study-order" aria-labelledby="focus-order-title"><h2 id="focus-order-title">What to study first</h2><ol>'+rows+'</ol></section>';
   }
   const format='<section class="card focus-review-format" aria-labelledby="final-format"><h2 id="final-format">Final exam format</h2><p><strong>Two-hour window</strong> · Multiple choice and true/false · Independent Week 12-style case · A few listing or short-answer questions</p><p class="small muted">December 4 review. Exact question counts, MC/T/F split and scoring are open.</p></section>';
-  const nav='<nav class="focus-jumps" aria-label="Final exam practice">'+link('focus/listings','Priority listings')+link('focus/clinical','Clinical writing')+
+  const nav='<nav class="focus-jumps" aria-label="Exam Focus">'+link('focus/notes',sectionNames.notes)+link('focus/listings','Priority listings')+link('focus/clinical','Clinical writing')+
     link('focus/objective','Mixed MC + T/F')+link('test','Mock exams')+link('focus/extra','Extra practice')+'</nav>';
   function nextActivity(s){
     const active=s.activeRuns[0];
@@ -274,6 +343,7 @@
       '<div class="row">'+link('focus/readings','Browse all Focus readings')+'</div>');
   }
   F.page=function(key,runs,values){
+    if(key==='notes')return studySheet();
     const s=window.DXFocusProgress.summarize(runs,values,bank,F);
     if(key==='listings'||key==='clinical')return back+writtenPage(key,s);
     if(key==='objective')return back+objectivePage(s);

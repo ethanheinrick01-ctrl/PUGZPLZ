@@ -91,7 +91,9 @@
     if (view === 'home' || view === 'guide') return heading('COMD 4756 · Exam 2','Study','Choose a chapter, continue a saved activity, or practice the skills you have studied.');
     if (view === 'focus-paper' && C.focusPractice) return heading('','Exam focus','Printable practice');
     if (view === 'focus') {
-      const section=C.focusPractice?.sectionNames[String(window.location.hash).split('/')[3]];
+      const key=String(window.location.hash).split('/')[3];
+      const section=C.focusPractice?.sectionNames[key];
+      if(key==='notes' && section)return heading('COMD 4756 · Diagnostics final',section,'Multiple choice, true/false and short lists from Dr. Gonsoulin’s final review and lectures.');
       return heading(entry?'COMD 4756 · Exam 2':'',entry?escape(entry.section.h):section==='Focus readings'?section:'Exam focus',
         entry?escape(entry.chapter.title):section?'':'Follow the December 4 review and continue your saved practice.');
     }
