@@ -210,24 +210,42 @@ body.dx-exam2-shell::before {content:"";position:fixed;inset:0;z-index:-1;pointe
 .dx-focus-notes dd strong {color:var(--reading-definition,#b9e87c)}
 :root[data-theme="light"] .dx-focus-notes dd strong {color:#315c08}
 #app .dx-focus-notes .dx-note-source {margin:.8em 0 0;font-size:.85rem;line-height:1.4}
+.dx-code-groups {display:grid;grid-template-columns:1.1fr 1fr;gap:1.5rem}
+#app .dx-study-codes .dx-code-cue {margin:0 0 .65em;line-height:1.45}
+.dx-code-group {min-width:0}
+#app .dx-code-group h3 {font-size:1.08em;line-height:1.4;margin:.25em 0 .4em}
+.dx-code-group dl > div {grid-template-columns:6.1ch 1fr;gap:.8em;padding:.32em 0}
+.dx-code-group dt {font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .dx-code-group .dx-code-tip {font-size:.9em;line-height:1.4;margin:.8em 0 0}
+@media screen and (max-width:780px) {
+ .dx-code-groups {grid-template-columns:1fr;gap:1em}
+}
 @media screen and (max-width:600px) {
  .dx-focus-notes dl > div {display:block}
  .dx-focus-notes dd {margin-top:.15em}
+ .dx-code-group dl > div {display:grid}
+ .dx-code-group dd {margin-top:0}
 }
 @media print {
  #app:has(.dx-focus-notes) {max-width:none;padding:0}
- #app .study-focus:has(.dx-focus-notes) {margin:0;padding:0;max-width:none}
+ #app .study-focus:has(.dx-focus-notes) {margin:0;padding:0;max-width:none;font-family:Arial,sans-serif}
  #app .study-focus:has(.dx-focus-notes) > h1 {font-size:20pt;line-height:1.12;margin:0 0 4pt}
  #app .study-focus:has(.dx-focus-notes) > :is(.eyebrow,.lede) {font-size:10pt;line-height:1.25;margin:0 0 4pt}
  #app .study-focus:has(.dx-focus-notes) > .focus-back {display:none}
  #app .study-focus .dx-notes-page {display:block;margin:0}
  .dx-notes-page + .dx-notes-page {break-before:page}
- #app .study-focus .dx-focus-notes .card {border:0;border-radius:0;padding:0;margin:7pt 0 0;break-inside:avoid}
+ #app .study-focus .dx-focus-notes .card {border:0;border-radius:0;padding:0;margin:6pt 0 0;break-inside:avoid}
  #app .study-focus .dx-focus-notes h2 {font-size:13pt;line-height:1.15;margin:0 0 3pt}
- .dx-focus-notes dl {font-size:10.25pt;line-height:1.2}
- .dx-focus-notes dl > div {display:block;padding:1.25pt 0;border:0}
+ .dx-focus-notes dl {font-size:10pt;line-height:1.18}
+ .dx-focus-notes dl > div {display:block;padding:.6pt 0;border:0}
  .dx-focus-notes :is(dt,dd) {display:inline;line-height:inherit}
  .dx-focus-notes dt::after {content:" · "}
  #app .dx-focus-notes :is(dt,dd,dd strong) {color:#111}
- #app .dx-focus-notes .dx-note-source {font-size:8pt;line-height:1.15;margin:3pt 0 0}
+ #app .dx-focus-notes .dx-note-source {font-size:8pt;line-height:1.15;margin:2pt 0 0}
+ .dx-code-groups {grid-template-columns:1.24fr 1fr;gap:12pt}
+ #app .dx-study-codes .dx-code-cue {font-size:10pt;line-height:1.18;margin:0 0 5pt}
+ #app .dx-code-group h3 {font-size:10.5pt;line-height:1.14;margin:0 0 3pt}
+ .dx-code-group dl > div {display:grid;grid-template-columns:6.1ch 1fr;gap:4pt;padding:0 0 .5pt;break-inside:avoid}
+ .dx-code-group dt::after {content:none}
+ #app .dx-code-group .dx-code-tip {font-size:9.5pt;line-height:1.2;margin:5pt 0 0}
 }

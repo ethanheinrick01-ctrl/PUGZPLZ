@@ -141,16 +141,27 @@
   function section(title,body){
     return '<section class="focus-section"><h2>'+esc(title)+'</h2>'+body+'</section>';
   }
+  function studyCodes(){
+    const lesson = T.guide.find(chapter => chapter.id === 'e2-clinical-reasoning');
+    const tables = lesson.sections.filter(section => section.concepts.includes('e2-w12-coding') && section.table).map(section => section.table);
+    // The two Week 12 tables put the code in opposite columns.
+    const diagnosisRows = tables.find(table => table.head[0] === 'Code').rows;
+    const serviceRows = tables.find(table => table.head[1] === 'Code').rows.map(([service, code]) => [code, service]);
+    const diagnoses = [...diagnosisRows, ['R48.2', 'Apraxia'], ['R63.31', 'Acute pediatric feeding disorder']]
+      .sort(([left], [right]) => left.localeCompare(right, 'en'));
+    const group = (title, rows, note = '') => '<section class="dx-code-group"><h3>'+esc(title)+'</h3><dl>'+
+      rows.map(([code, meaning]) => '<div><dt>'+esc(code)+'</dt><dd>'+esc(meaning)+'</dd></div>').join('')+
+      '</dl>'+(note ? '<p class="dx-code-tip">'+esc(note)+'</p>' : '')+'</section>';
+    return '<article class="card dx-study-codes"><h2>Diagnosis and procedure codes</h2>'+
+      '<p class="dx-code-cue">In the Dec. 4 review, Dr. Gonsoulin said she may give you both types and ask which one identifies the diagnosis.</p><div class="dx-code-groups">'+
+      group('ICD-10-CM · What is the diagnosis?', diagnoses)+
+      group('CPT · What did the SLP do?', serviceRows, '92522 covers speech sounds. 92523 adds language comprehension and expression.')+
+      '</div><p class="small muted dx-note-source">Week 12, slides 31–33 and class activity notes. Week 10 feeding, slides 9–10. '+
+      '<a href="https://www.asha.org/siteassets/uploadedfiles/icd-10-codes-slp.pdf#page=57">ASHA feeding code label</a>.</p></article>';
+  }
   function studySheet(){
     const pages = [
       [
-        ['One adult assessment per population', 'Week 9 · Chapter 14, slides 12, 15, 20 and 24. Dec. 4 review, 12:52 and 24 min.', [
-          ['Aphasia', 'WAB-R.', 'Assess language across speaking, comprehension, reading and writing.'],
-          ['Right hemisphere damage', 'MIRBI-2.', 'Look for changes in inference, emotional tone of voice and attention to one side.'],
-          ['Traumatic brain injury', 'SCATBI.', 'Assess cognitive abilities such as attention, memory and organization.'],
-          ['Dementia', 'DRS-2.', 'ABCD-2 is another assessment on the slide.'],
-          ['Screening', 'MoCA, MMSE and SLUMS help decide who needs further evaluation. A diagnostic evaluation investigates the cause. Some assessment tools appear on more than one population’s list.']
-        ]],
         ['Pediatric feeding disorder (PFD)', 'Week 10 · PFD slides 9–15. Dec. 4 review, about 7:28.', [
           ['Definition', 'Oral intake is impaired for the child’s age and is associated with dysfunction in one or more of four domains.'],
           ['Medical', 'A health condition interferes with eating or drinking, such as breathing difficulty during feeds.'],
@@ -173,6 +184,13 @@
         ]]
       ],
       [
+        ['One adult assessment per population', 'Week 9 · Chapter 14, slides 12, 15, 20 and 24. Dec. 4 review, 12:52 and 24 min.', [
+          ['Aphasia', 'WAB-R.', 'Assess language across speaking, comprehension, reading and writing.'],
+          ['Right hemisphere damage', 'MIRBI-2.', 'Look for changes in inference, emotional tone of voice and attention to one side.'],
+          ['Traumatic brain injury', 'SCATBI.', 'Assess cognitive abilities such as attention, memory and organization.'],
+          ['Dementia', 'DRS-2.', 'ABCD-2 is another assessment on the slide.'],
+          ['Screening', 'MoCA, MMSE and SLUMS help decide who needs further evaluation. A diagnostic evaluation investigates the cause. Some assessment tools appear on more than one population’s list.']
+        ]],
         ['Fluency', 'Week 10 · Fluency slides 3–13 and Nov. 2 lecture. Dec. 4 review, 8:28–10:57.', [
           ['Stuttering and cluttering', 'Stuttering can include sound or syllable repetitions, prolongations and blocks. Cluttering often has a rapid or irregular rate, collapsed syllables and reduced clarity. The two can coexist.'],
           ['Iceberg model', 'Above the surface are observable events such as repetitions or tension. Below are anticipation, fear and avoidance. Ask the speaker about participation and words they avoid.'],
@@ -186,11 +204,10 @@
           ['Resonance and airflow', 'Hypernasality is excess nasal resonance, especially on vowels. Hyponasality is reduced nasal resonance. Nasal emission is air escaping through the nose on pressure consonants such as /p/ or /s/.'],
           ['Velopharyngeal function', 'Incomplete closure during oral speech can allow air to escape through the nose. The oral exam shows structure. The SLP listens to speech. The team can use nasopharyngoscopy to see closure during speech.']
         ]],
-        ['Assessment terms and code types', 'Weeks 9 and 12 · Medical conditions and clinical reasoning. Dec. 4 review, about 1–6 and 25–28 min.', [
+        ['Assessment terms', 'Weeks 9 and 12 · Medical conditions and clinical reasoning. Dec. 4 review, about 1–6 and 25–28 min.', [
           ['Medical history', 'A medical diagnosis guides what to assess. The person’s own performance establishes which communication or swallowing abilities are affected.'],
           ['Results and interpretation', 'A score or observation is a result. Interpretation explains what it means for communication. When reports disagree, compare the tasks, settings and skills each source sampled.'],
-          ['Speech-sound clues', 'Articulation involves individual sounds. Phonological errors follow patterns across words. Inconsistent errors across repetitions, disrupted transitions and unusual stress suggest childhood apraxia of speech. Weakness or poor movement coordination points toward motor execution. Check hearing for auditory access.'],
-          ['ICD-10-CM and CPT', 'ICD-10-CM identifies the supported diagnosis. CPT identifies the evaluation or treatment actually performed.']
+          ['Speech-sound clues', 'Articulation involves individual sounds. Phonological errors follow patterns across words. Inconsistent errors across repetitions, disrupted transitions and unusual stress suggest childhood apraxia of speech. Weakness or poor movement coordination points toward motor execution. Check hearing for auditory access.']
         ]],
         ['Other short lists from lecture', 'Weeks 8–9 · Child language and adult assessment. Oct. 14, 16 and 21 lectures. Project reflection mentioned Dec. 4, about 14–15 min.', [
           ['Five language domains', 'Phonology = sound system. Morphology = word structure. Syntax = sentence structure. Semantics = meaning. Pragmatics = social use.'],
@@ -207,8 +224,8 @@
       '</dl><p class="small muted dx-note-source">'+esc(source)+'</p></article>';
     return '<div class="row focus-back">'+link('focus','← Exam focus')+
       '<button type="button" class="btn" data-topic="print">Print / Save PDF</button></div>'+
-      '<div class="dx-focus-notes">'+pages.map(cards =>
-        '<div class="focus-grid dx-notes-page">'+cards.map(card).join('')+'</div>').join('')+'</div>';
+      '<div class="dx-focus-notes">'+pages.map((cards, index) =>
+        '<div class="focus-grid dx-notes-page">'+(index === 0 ? studyCodes() : '')+cards.map(card).join('')+'</div>').join('')+'</div>';
   }
   const steps=[
     {key:'case',w:['e2-review-worksheet','e2-w12-integration-written','e2-w12-differential-written'],primary:'Work the other worksheet',
