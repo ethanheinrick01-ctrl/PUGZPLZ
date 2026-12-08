@@ -42,7 +42,7 @@
     return '<section class="card final-profile"><h3>'+esc(q.patient)+'</h3>'+record+reference+'</section>';
   }
   function menu(runs) {
-    const intro = '<p>Each untimed form follows the December 4 review. The counts below are for practice. You can use the code reference during the case and review your answers and writing checklists after finishing the form.</p>';
+    const intro = '<p>Each untimed form follows the December 4 review. The counts below are for practice. Check each answer to see the correct choice and explanation. For listings and the case, write your answer, then reveal the checklist and a sample response. The case includes a code reference.</p>';
     const cards = F.forms.map(form => {
       const attempts = Object.values(runs).filter(r => r.formId === form.id).sort((a,b) => b.startedAt-a.startedAt);
       const active = attempts.filter(r => r.status === 'active');
@@ -111,19 +111,19 @@
     if (q.type === 'tf') return typeof answer.choice === 'boolean' ? (answer.choice ? 'True' : 'False') : '';
     return q.options[answer.choice] || '';
   }
-  function session(r, answerHTML, storageOK) {
+  function session(r, answerHTML, feedback, storageOK) {
     const o = r.items[r.index], q = o.snapshot, submitted = r.responses[o.key];
     const draft = r.drafts[o.key] || {answer:{}};
     const answer = submitted?.answer || draft.answer;
     const group = part(q);
-    let response;
+    let response = answerHTML(q,o,answer,!!submitted);
     if (submitted) {
-      response = '<p class="saved-text">First response submitted</p><p class="focus-saved-draft">'+esc(answerText(q,answer))+'</p>';
+      response += feedback(q,o,r,submitted);
     } else {
-      const submitLabel = group==='clinical' ? 'Submit case response' : group==='listing' ? 'Submit written response' : 'Submit answer';
-      response = answerHTML(q,o,answer,false)+'<div class="topic-conf"><p id="confidence-label">How confident are you?</p><div class="row" role="group" aria-labelledby="confidence-label">'+
+      const checkLabel = q.type==='list' ? 'Reveal practice checklist' : 'Check answer';
+      response += '<div class="topic-conf"><p id="confidence-label">How confident are you?</p><div class="row" role="group" aria-labelledby="confidence-label">'+
         ['low','medium','high'].map(c=>'<button class="btn '+(draft.confidence===c?'on':'')+'" data-topic="confidence" data-confidence="'+c+'" aria-pressed="'+(draft.confidence===c)+'">'+c[0].toUpperCase()+c.slice(1)+'</button>').join('')+
-        '</div></div><button class="btn primary" data-topic="check" id="topic-check" '+(E.answered(q,answer)&&draft.confidence?'':'disabled')+'>'+submitLabel+'</button>';
+        '</div></div><button class="btn primary" data-topic="check" id="topic-check" '+(E.answered(q,answer)&&draft.confidence?'':'disabled')+'>'+checkLabel+'</button>';
     }
     const nav = r.items.map((item,i) => {
       const kind = part(item.snapshot), complete = !!r.responses[item.key], here = i===r.index;
